@@ -6,7 +6,7 @@ import { badge } from './views/recall.js';
 import { Tour } from './tour.js';
 import './theme.js';
 
-setCourse(toKey().startsWith('py/') ? 'py' : 'ml').then(() => {
+setCourse((toKey().match(/^(py|libs)\//) || [, 'ml'])[1]).then(() => {
   badge();
   route();
   if (!store.get('toured2', false) && toKey() === 'home') setTimeout(() => Tour.start(0), 900);

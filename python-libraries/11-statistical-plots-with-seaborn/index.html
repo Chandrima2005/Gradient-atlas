@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>Statistical plots with Seaborn – Python Libraries for Data Science Chapter 11 | Gradient Atlas</title>
+<meta name="description" content="Matplotlib can draw anything, but you have to tell it every detail: loop over groups, pick colours, add a legend. Seaborn is a library built on top of…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/11-statistical-plots-with-seaborn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="Statistical plots with Seaborn – Python Libraries for Data Science Chapter 11 | Gradient Atlas">
+<meta property="og:description" content="Matplotlib can draw anything, but you have to tell it every detail: loop over groups, pick colours, add a legend. Seaborn is a library built on top of…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/11-statistical-plots-with-seaborn/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Statistical plots with Seaborn", "headline": "Statistical plots with Seaborn", "description": "Matplotlib can draw anything, but you have to tell it every detail: loop over groups, pick colours, add a legend. Seaborn is a library built on top of…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/11-statistical-plots-with-seaborn/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT22M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "Statistical plots with Seaborn", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/11-statistical-plots-with-seaborn/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 11</p>
+<h1>Statistical plots with Seaborn</h1>
+<p class="lead">Matplotlib can draw anything, but you have to tell it every detail: loop over groups, pick colours, add a legend. Seaborn is a library built on top of Matplotlib that does this bookkeeping for you. You hand it a DataFrame and say which columns go where, and it groups, aggregates, colours and labels in one call.</p>
+<article class="body"><div class="md"><p>By the end of this chapter you will be able to show distributions, compare groups with box and violin plots, read error bars correctly, colour points by category, split a chart into small panels, draw heatmaps and pair plots, and reshape data into the "tidy" form Seaborn expects. It builds on <a class="xref" href="/python-libraries/10-plotting-with-matplotlib/">Chapter 10</a> (Figure and Axes) and <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a> (grouping, merging and <code>melt</code>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">12 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+
+<span class="c1"># Seaborn 0.13 calls an old Matplotlib argument inside box plots; hide just that notice</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">&quot;vert: bool&quot;</span><span class="p">)</span>
+
+<span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">&quot;whitegrid&quot;</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="s2">&quot;notebook&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;seaborn version:&quot;</span><span class="p">,</span> <span class="n">sns</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">seaborn version: 0.13.2</pre></div></div>
+<div class="md"><p><code>sns.set_theme()</code> switches on Seaborn's look for every chart that follows, including plain Matplotlib ones: a light grid, softer colours and slightly larger fonts. <code>style=</code> picks the background (<code>"whitegrid"</code>, <code>"darkgrid"</code>, <code>"white"</code>, <code>"ticks"</code>) and <code>context=</code> scales fonts for a <code>"paper"</code>, <code>"notebook"</code>, <code>"talk"</code> or <code>"poster"</code>.</p>
+<p>We will work mostly with one table: one row per <strong>store per day</strong>, with revenue, number of order lines, Cold Brew cups and the weather in that store's city.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">17 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">])</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/stores.csv&quot;</span><span class="p">)</span>
+<span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">])</span>
+
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;Cold Brew&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">stores</span><span class="p">[[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">)</span>
+
+<span class="n">store_day</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+             <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span> <span class="n">lines</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;count&quot;</span><span class="p">),</span>
+                  <span class="n">cold_brew</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">))</span>
+             <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">weather</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">]))</span>
+<span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;day&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_name</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;weekend&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_of_week</span> <span class="o">&gt;=</span> <span class="mi">5</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_day</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_day</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">(1464, 10)
+        date store_id    city  revenue  lines  cold_brew  temp_c  rain_mm  \
+0 2024-01-01       S1    Pune     6650     35          4    23.4      0.0   
+1 2024-01-01       S2    Pune     5470     28          6    23.4      0.0   
+2 2024-01-01       S3  Mumbai    10980     59          5    24.0      2.6   
+
+   day  weekend  
+0  Mon    False  
+1  Mon    False  
+2  Mon    False</pre></div></div>
+<h3 id="s11-1">11.1 Why Seaborn, and what "tidy" data means</h3>
+<div class="md"><p>Seaborn functions follow one pattern: <code>sns.something(data=df, x="col", y="col", hue="col")</code>. You name columns, not arrays. For that to work, the data has to be <strong>tidy</strong>:</p>
+<ul>
+<li>each <strong>row</strong> is one observation (here: one store on one day);</li>
+<li>each <strong>column</strong> is one variable (revenue, temperature, city...);</li>
+<li>each <strong>value</strong> sits in its own cell.</li>
+</ul>
+<p><code>store_day</code> is tidy. A <strong>wide</strong> table, by contrast, spreads one variable across several columns. Here is weekly revenue in wide form, one column per city, as you would build it with <code>pivot_table</code> (see <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>):</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">weekly</span> <span class="o">=</span> <span class="n">store_day</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Grouper</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">&quot;W&quot;</span><span class="p">),</span>
+                               <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">weekly</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">city        Bengaluru  Mumbai   Pune
+date                                
+2024-01-07      33590   71170  85810
+2024-01-14      37470   61900  85840
+2024-01-21      36440   62800  73060</pre></div></div>
+<div class="md"><p>Wide tables are easy for humans to read, but Seaborn cannot say "colour by city" because city is not a column; it is spread over the column names. <code>melt</code> (see <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>) turns wide into tidy:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">weekly_long</span> <span class="o">=</span> <span class="n">weekly</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span>
+                                        <span class="n">value_name</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">weekly_long</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">weekly</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">weekly_long</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">        date       city  revenue
+0 2024-01-07  Bengaluru    33590
+1 2024-01-14  Bengaluru    37470
+2 2024-01-21  Bengaluru    36440
+3 2024-01-28  Bengaluru    44660
+(53, 3) -&gt; (159, 3)</pre></div></div>
+<div class="md"><p>Now <code>city</code> is a real column, and one line of Seaborn draws all three cities with a legend. Compare this with the loop we needed in <a class="xref" href="/python-libraries/10-plotting-with-matplotlib/#s10-2">10.2</a>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">full_weeks</span> <span class="o">=</span> <span class="n">weekly_long</span><span class="p">[</span><span class="n">weekly_long</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="s2">&quot;2025-01-01&quot;</span><span class="p">]</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">full_weeks</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Weekly revenue by city (tidy data, one call)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Week ending&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Revenue (INR)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_01.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>We dropped the partial week that ends in January 2025 (see <a class="xref" href="/python-libraries/09-dates-and-time-series-in-pandas/#s9-5">9.5</a>). Notice the <code>ax=ax</code> argument: most Seaborn functions draw onto a Matplotlib Axes, so everything from <a class="xref" href="/python-libraries/10-plotting-with-matplotlib/">Chapter 10</a> (titles, labels, <code>subplots</code>) still applies.</p></div>
+<h3 id="s11-2">11.2 Distributions: histplot, kdeplot and ecdfplot</h3>
+<div class="md"><p>A <strong>distribution</strong> plot answers "what values are typical, and how spread out are they?" Seaborn has three main ones:</p>
+<ul>
+<li><code>histplot</code>: a histogram, like <code>ax.hist</code> but it understands <code>hue=</code>;</li>
+<li><code>kdeplot</code>: a smooth curve estimated from the data (a "kernel density estimate"), handy for comparing shapes;</li>
+<li><code>ecdfplot</code>: for each value x, the share of observations at or below x. No bins or smoothing to choose.</li>
+</ul></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Daily revenue per store&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Revenue per day (INR)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Number of days&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_02.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>Each store has its own hump: S2 (the 24-seat store) sits on the left, S3 in Mumbai on the right. <code>element="step"</code> draws outlines instead of filled bars, so overlapping stores stay visible.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">kdeplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">common_norm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Density (KDE)&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Revenue per store-day (INR)&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Density&quot;</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">ecdfplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Cumulative share (ECDF)&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Revenue per store-day (INR)&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Share of days at or below&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_03.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><code>common_norm=False</code> scales each city's curve on its own, so Pune (two stores, twice as many rows) does not look taller just because it has more data. On the ECDF, read across from 0.5 on the y-axis to find each city's median day.</p></div>
+<h3 id="s11-3">11.3 Comparing groups: box, violin and strip plots</h3>
+<div class="md"><p>To compare a number across categories, you want to see more than the average. A <strong>box plot</strong> summarises each group in five numbers: the box spans the middle 50% of values (from the 25th to the 75th percentile), the line inside is the median, the whiskers reach out to the bulk of the remaining data, and dots beyond them are outliers.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">day_order</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Mon&quot;</span><span class="p">,</span> <span class="s2">&quot;Tue&quot;</span><span class="p">,</span> <span class="s2">&quot;Wed&quot;</span><span class="p">,</span> <span class="s2">&quot;Thu&quot;</span><span class="p">,</span> <span class="s2">&quot;Fri&quot;</span><span class="p">,</span> <span class="s2">&quot;Sat&quot;</span><span class="p">,</span> <span class="s2">&quot;Sun&quot;</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;day&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">day_order</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Revenue per store-day, by weekday&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Day of week&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Revenue (INR)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_04.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>Saturday and Sunday boxes sit higher than the weekday boxes. <code>order=</code> fixes the category order; without it, Seaborn uses the order in which values first appear.</p>
+<p>A <strong>violin plot</strong> shows the full shape of each group (a KDE mirrored on both sides), and a <strong>strip plot</strong> shows every single point. Points are honest but get crowded; violins are smooth but can hide small samples. Putting them side by side shows the trade-off.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">violinplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;weekend&quot;</span><span class="p">,</span>
+               <span class="n">split</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">inner</span><span class="o">=</span><span class="s2">&quot;quart&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Violin: weekday vs weekend&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Revenue (INR)&quot;</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">stripplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Strip: every store-day&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_05.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><code>split=True</code> puts weekdays on one half of each violin and weekends on the other, and <code>inner="quart"</code> draws the quartiles as dashed lines. In every store the weekend half is shifted upwards.</p></div>
+<h3 id="s11-4">11.4 Averages with error bars: barplot and countplot</h3>
+<div class="md"><p><code>sns.barplot</code> does not plot your raw values. It <strong>groups and averages</strong> them (the mean by default) and draws a black line on each bar, the <strong>error bar</strong>. What the error bar means depends on the <code>errorbar=</code> argument, and readers often get this wrong:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th><code>errorbar=</code></th>
+<th>The line shows</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>("ci", 95)</code> (default)</td>
+<td>95% confidence interval of the mean</td>
+<td>"How precisely do we know the average?"</td>
+</tr>
+<tr>
+<td><code>"sd"</code></td>
+<td>one standard deviation either side of the mean</td>
+<td>"How much do single days vary?"</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>nothing</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The confidence interval is computed by <strong>bootstrapping</strong>: Seaborn resamples the data many times and looks at how much the mean moves. Pass <code>seed=</code> so the result is the same every run.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">errorbar</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;ci&quot;</span><span class="p">,</span> <span class="mi">95</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Mean daily revenue, 95% CI&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">left</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Mean revenue per day (INR)&quot;</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">errorbar</span><span class="o">=</span><span class="s2">&quot;sd&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">right</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Mean daily revenue, ± 1 SD&quot;</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_06.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The bars are identical; only the lines differ. With 366 days per store we know each <strong>average</strong> very precisely, so the confidence intervals are tiny. Individual <strong>days</strong>, however, vary a lot, so the standard-deviation lines are long. Let's check the numbers behind the bars:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">store_day</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;std&quot;</span><span class="p">,</span> <span class="s2">&quot;count&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">            mean     std  count
+store_id                       
+S1        6886.0  1869.0    366
+S2        4230.0  1487.0    366
+S3        9543.0  2485.0    366
+S4        5570.0  1616.0    366</pre></div></div>
+<div class="md"><p>When you just want to <strong>count</strong> rows per category, use <code>countplot</code>. It needs only an <code>x</code> (or <code>y</code>) column.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">orders</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;category&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;payment&quot;</span><span class="p">,</span>
+              <span class="n">order</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Coffee&quot;</span><span class="p">,</span> <span class="s2">&quot;Bakery&quot;</span><span class="p">,</span> <span class="s2">&quot;Tea&quot;</span><span class="p">,</span> <span class="s2">&quot;Food&quot;</span><span class="p">],</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Order lines by category and payment method&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Category&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Order lines&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_07.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>UPI is the most common payment in every category, followed by card and then cash.</p></div>
+<h3 id="s11-5">11.5 Relationships: scatterplot and lineplot</h3>
+<div class="md"><p><code>scatterplot</code> and <code>lineplot</code> show how one number relates to another. Their power is in three extra arguments that map more columns onto the same chart:</p>
+<ul>
+<li><code>hue=</code>: colour;</li>
+<li><code>size=</code>: marker size (or line width);</li>
+<li><code>style=</code>: marker shape (or dash pattern).</li>
+</ul></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">scatterplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;temp_c&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span>
+                <span class="n">size</span><span class="o">=</span><span class="s2">&quot;rain_mm&quot;</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Cold Brew per store-day vs temperature&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Temperature (°C)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Cold Brew cups&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper left&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_08.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The cloud kinks upwards around 29 °C: hot days sell far more Cold Brew. Bigger dots are rainy days; they cluster at moderate temperatures, because the monsoon is not the hottest season.</p>
+<p><code>lineplot</code> has a special talent: if several rows share the same x value, it <strong>averages</strong> them and draws a shaded band for the 95% confidence interval, just like <code>barplot</code>. Here x is the month, and each month has about 30 days per store.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;month&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">store_day</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">lineplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;month&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span>
+             <span class="n">style</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">markers</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Average daily revenue by month&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Month (1 = January)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Mean revenue per day (INR)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_09.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>All four stores dip in the monsoon months and peak in December. <code>style=</code> gives each store its own dash pattern and marker as well as its own colour, which helps readers with colour-blindness and readers of black-and-white printouts.</p></div>
+<h3 id="s11-6">11.6 Small multiples: relplot, catplot and displot</h3>
+<div class="md"><p>A chart with four colours on top of each other can get busy. <strong>Faceting</strong> draws the same chart once per group, in a grid of small panels with shared axes. Seaborn has three "figure-level" functions for this, one per family:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Family</th>
+<th><code>kind=</code> options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sns.relplot</code></td>
+<td>relationships</td>
+<td><code>"scatter"</code>, <code>"line"</code></td>
+</tr>
+<tr>
+<td><code>sns.catplot</code></td>
+<td>categories</td>
+<td><code>"box"</code>, <code>"violin"</code>, <code>"strip"</code>, <code>"bar"</code>, <code>"count"</code>, ...</td>
+</tr>
+<tr>
+<td><code>sns.displot</code></td>
+<td>distributions</td>
+<td><code>"hist"</code>, <code>"kde"</code>, <code>"ecdf"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code>col=</code> and <code>row=</code> to choose which columns split the panels. These functions create their own figure, so they do <strong>not</strong> take <code>ax=</code>. Size each panel with <code>height=</code> and <code>aspect=</code> (width = height x aspect), and label through the returned object <code>g</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">g</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">relplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;temp_c&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">,</span> <span class="n">col</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span>
+                <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;weekend&quot;</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">set_axis_labels</span><span class="p">(</span><span class="s2">&quot;Temperature (°C)&quot;</span><span class="p">,</span> <span class="s2">&quot;Cold Brew cups&quot;</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">set_titles</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{col_name}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Cold Brew vs temperature, one panel per city&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">1.04</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_10.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The same jump above 29 °C appears in every city, and Mumbai has the most hot days. <code>{col_name}</code> in <code>set_titles</code> is replaced by each panel's value.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">g</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">catplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">store_day</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;day&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">col</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">col_wrap</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;box&quot;</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">day_order</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">2.6</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">set_axis_labels</span><span class="p">(</span><span class="s2">&quot;Day of week&quot;</span><span class="p">,</span> <span class="s2">&quot;Revenue (INR)&quot;</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">set_titles</span><span class="p">(</span><span class="s2">&quot;Store </span><span class="si">{col_name}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Weekday pattern in each store&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">1.02</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_11.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><code>col_wrap=2</code> wraps four panels into a 2x2 grid. We set <code>sharey=False</code> so each store uses its own scale: here we care about each store's weekly <strong>pattern</strong>, not about comparing their sizes. <code>displot</code> works the same way for histograms and KDEs, for example <code>sns.displot(data=store_day, x="revenue", col="city")</code>.</p></div>
+<h3 id="s11-7">11.7 Heatmaps and pair plots</h3>
+<div class="md"><p>A <strong>heatmap</strong> colours the cells of a 2-D table, so it suits anything you can make with <code>pivot_table</code> (see <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>). This is one place where Seaborn wants <strong>wide</strong> data: rows and columns of the table become rows and columns of the picture.</p>
+<p>When is each store busiest? Count order lines by hour and weekday:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;hour&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">hour</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;day&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_name</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">busy</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;hour&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;day&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span>
+                          <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;count&quot;</span><span class="p">)[</span><span class="n">day_order</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">busy</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrBr&quot;</span><span class="p">,</span> <span class="n">cbar_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;Order lines&quot;</span><span class="p">},</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;When do orders come in?&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Day of week&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Hour of day&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_12.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The darkest band is the 9 o'clock rush, with a second, fainter band at lunchtime, and both are strongest at the weekend.</p>
+<p>The most common heatmap of all is a <strong>correlation matrix</strong>: the correlation coefficient (from -1 to +1) between every pair of numeric columns. <code>annot=True</code> writes the numbers in the cells, and <code>center=0</code> with a diverging colour map makes positive and negative correlations different colours.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">corr</span> <span class="o">=</span> <span class="n">store_day</span><span class="p">[[</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="s2">&quot;lines&quot;</span><span class="p">,</span> <span class="s2">&quot;cold_brew&quot;</span><span class="p">,</span> <span class="s2">&quot;temp_c&quot;</span><span class="p">,</span> <span class="s2">&quot;rain_mm&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">5.5</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.2f&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;vlag&quot;</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">square</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Correlations between daily measures&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_13.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>Revenue and order lines are almost perfectly correlated (0.98), which is no surprise. Cold Brew correlates with temperature (0.46), and rain has a weak negative link with revenue (-0.15). <a class="xref" href="/python-libraries/12-scipy-essentials/">Chapter 12</a> shows how to test whether such a correlation could be chance.</p>
+<p>A <strong>pair plot</strong> draws a scatter plot for every pair of columns, with each column's distribution on the diagonal. It is a great first look at a new dataset, but it draws many panels, so use a few columns and a sample of rows.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">sample</span> <span class="o">=</span> <span class="n">store_day</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">pairplot</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="nb">vars</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="s2">&quot;cold_brew&quot;</span><span class="p">,</span> <span class="s2">&quot;temp_c&quot;</span><span class="p">,</span> <span class="s2">&quot;rain_mm&quot;</span><span class="p">],</span>
+                 <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">plot_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;s&quot;</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">})</span>
+<span class="n">g</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">&quot;Pair plot of 300 random store-days&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">1.02</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_14.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>Each axis is labelled with its column name. Look along the <code>cold_brew</code> row: the bend against <code>temp_c</code> stands out, while the panels against <code>rain_mm</code> are squashed to the left because most days have no rain at all.</p></div>
+<h3 id="s11-8">11.8 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Passing a wide table with <code>hue=</code></td>
+<td><code>ValueError</code>: the column you named does not exist</td>
+<td><code>melt</code> it into tidy form first (see <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>)</td>
+</tr>
+<tr>
+<td>Reading barplot error bars as the spread of the data</td>
+<td>You think single days vary very little</td>
+<td>The default is a confidence interval of the mean; use <code>errorbar="sd"</code> for spread</td>
+</tr>
+<tr>
+<td>Passing <code>ax=</code> to <code>relplot</code>, <code>catplot</code> or <code>displot</code></td>
+<td>Warning, and the figure is drawn elsewhere</td>
+<td>Use axes-level functions (<code>scatterplot</code>, <code>boxplot</code>...) with <code>ax=</code>, or label via <code>g.set_axis_labels</code></td>
+</tr>
+<tr>
+<td>Unordered categories</td>
+<td>Days of the week in random order</td>
+<td><code>order=["Mon", ..., "Sun"]</code></td>
+</tr>
+<tr>
+<td><code>pairplot</code> on a big table</td>
+<td>Very slow, huge output</td>
+<td>Pick a few <code>vars=</code> and <code>df.sample(...)</code></td>
+</tr>
+<tr>
+<td>Comparing groups of different sizes with <code>kdeplot</code></td>
+<td>The bigger group's curve looks taller</td>
+<td><code>common_norm=False</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s11-9">11.9 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seaborn look for all plots</td>
+<td><code>sns.set_theme(style="whitegrid")</code></td>
+</tr>
+<tr>
+<td>Histogram by group</td>
+<td><code>sns.histplot(data=df, x="col", hue="grp", ax=ax)</code></td>
+</tr>
+<tr>
+<td>Smooth density / ECDF</td>
+<td><code>sns.kdeplot(...)</code>, <code>sns.ecdfplot(...)</code></td>
+</tr>
+<tr>
+<td>Box / violin / strip</td>
+<td><code>sns.boxplot(data=df, x="grp", y="col", order=[...])</code></td>
+</tr>
+<tr>
+<td>Mean with error bars</td>
+<td><code>sns.barplot(data=df, x="grp", y="col", errorbar=("ci", 95), seed=0)</code></td>
+</tr>
+<tr>
+<td>Count rows per category</td>
+<td><code>sns.countplot(data=df, x="grp", hue="other")</code></td>
+</tr>
+<tr>
+<td>Scatter with colour, size, shape</td>
+<td><code>sns.scatterplot(data=df, x=, y=, hue=, size=, style=)</code></td>
+</tr>
+<tr>
+<td>Mean line with CI band</td>
+<td><code>sns.lineplot(data=df, x="month", y="col", hue="grp")</code></td>
+</tr>
+<tr>
+<td>Panels by column value</td>
+<td><code>sns.relplot(..., col="city")</code>, <code>sns.catplot(..., kind="box", col=)</code></td>
+</tr>
+<tr>
+<td>Label a figure-level plot</td>
+<td><code>g.set_axis_labels("x", "y")</code>, <code>g.set_titles("{col_name}")</code></td>
+</tr>
+<tr>
+<td>Heatmap of a pivot table</td>
+<td><code>sns.heatmap(pivot, cmap="YlOrBr")</code></td>
+</tr>
+<tr>
+<td>Correlation heatmap</td>
+<td><code>sns.heatmap(df.corr(), annot=True, center=0, cmap="vlag")</code></td>
+</tr>
+<tr>
+<td>All pairs at once</td>
+<td><code>sns.pairplot(df.sample(300), vars=[...], hue="grp")</code></td>
+</tr>
+<tr>
+<td>Wide to tidy</td>
+<td><code>wide.reset_index().melt(id_vars="date", var_name="city")</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s11-10">11.10 Exercises</h3>
+<div class="md"><p><strong>1.</strong> Using <code>weather</code>, draw a box plot of daily temperature for each city, with the cities sorted from coolest to warmest median. Label the chart.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">city_order</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;city&quot;</span><span class="p">)[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">weather</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;temp_c&quot;</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">city_order</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Daily temperature by city, 2024&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;City&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Temperature (°C)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_15.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><strong>2.</strong> Use <code>barplot</code> to show the mean <code>rain_mm</code> per month for each city (use <code>weather</code>, add a <code>month</code> column first). Turn the error bars off.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">month</span><span class="o">=</span><span class="n">weather</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">w</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;month&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;rain_mm&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">errorbar</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Average daily rainfall by month&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Month (1 = January)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Mean rain per day (mm)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_16.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><strong>3.</strong> Make a heatmap of total <strong>revenue</strong> (in thousand INR) by <code>store_id</code> (rows) and month (columns), with the values written in each cell as whole numbers.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">rev</span> <span class="o">=</span> <span class="n">store_day</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;month&quot;</span><span class="p">,</span>
+                            <span class="n">values</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">rev</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.0f&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">,</span>
+            <span class="n">cbar_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;Revenue (thousand INR)&quot;</span><span class="p">},</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Monthly revenue per store&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Month&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c11_17.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p><strong>4.</strong> Using <code>weekly</code> (the wide table from 11.1), check which shape Seaborn needs: make the tidy version yourself and assert that it has exactly three times as many rows as the wide one.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">tidy</span> <span class="o">=</span> <span class="n">weekly</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">tidy</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">weekly</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tidy</span><span class="p">[</span><span class="s2">&quot;city&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">city
+Bengaluru    53
+Mumbai       53
+Pune         53
+Name: count, dtype: int64</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

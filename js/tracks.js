@@ -9,9 +9,10 @@ export const TRACKS = [
     stats: '20 chapters · ~10 h',
   },
   {
-    id: 'libs', n: 2, title: 'Python libraries', v: '--p3', status: 'soon',
-    sub: 'The data toolkit: arrays, tables and charts.',
-    mods: ['NumPy arrays', 'NumPy maths and broadcasting', 'pandas Series and DataFrames', 'Cleaning data with pandas', 'Grouping, joining, reshaping', 'Matplotlib', 'Seaborn', 'SciPy essentials'],
+    id: 'libs', n: 2, title: 'Python libraries', v: '--p3', status: 'live', href: 'libs/route',
+    sub: 'The data toolkit: NumPy, pandas, Matplotlib, Seaborn and SciPy, ending in a full analysis project.',
+    mods: ['NumPy arrays', 'Indexing and views', 'Maths and broadcasting', 'Linear algebra and simulation', 'Series and DataFrames', 'Loading and filtering', 'Cleaning data', 'Grouping, joining, reshaping', 'Dates and time series', 'Matplotlib', 'Seaborn', 'SciPy essentials', 'Coffee-shop project'],
+    stats: '13 chapters · ~5 h',
   },
   {
     id: 'ml', n: 3, title: 'Machine learning', v: '--p4', status: 'live', href: 'route-ml',

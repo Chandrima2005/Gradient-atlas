@@ -4,11 +4,12 @@
 
 🌐 **Live site:** https://gradient-atlas.chandrima-das.com
 
-Gradient Atlas is one data science pathway in five stages: **Python → Python libraries → Machine learning → Deep learning → Generative AI** (LLMs, LangChain). Two stages are live now:
+Gradient Atlas is one data science pathway in five stages: **Python → Python libraries → Machine learning → Deep learning → Generative AI** (LLMs, LangChain). Three stages are live now:
 
 | Stage | Course | Chapters | Reading |
 |---|---|---|---|
 | 1 | **Python**, from the fundamentals to concurrency, databases and Pydantic | 20 | ~10 h |
+| 2 | **Python libraries**: NumPy, pandas, Matplotlib, Seaborn and SciPy, ending in a full analysis project | 13 | ~5 h |
 | 3 | **Machine learning**: every classic algorithm built in NumPy, then checked against scikit-learn | 24 | ~16 h |
 
 You can use it in two ways:
@@ -24,9 +25,9 @@ You can use it in two ways:
 |---|---|
 | 🏠 **Home** | Explains the site. Its hero is a network with four clickable hubs, one per feature, and there are quick goal cards under "Only need one thing?" |
 | 🧭 **Route** | The pathway drawn as one metro line with five stations. Click a live stage (Python or Machine learning) to open its route map, then pick any chapter as your goal to get the shortest reading route to it |
-| 📖 **Read** | Summary first: each chapter opens with a cheat sheet (every section in one line, plus the mistakes to watch for), and the full notes sit underneath, folded one section at a time. Switch between Python and ML in the sidebar |
+| 📖 **Read** | Summary first: each chapter opens with a cheat sheet (every section in one line, plus the mistakes to watch for), and the full notes sit underneath, folded one section at a time. Switch between Python, Python libraries and ML in the sidebar |
 | 🧠 **Recall** | Flashcards on a spaced-repetition schedule, plus multiple-choice quizzes for each chapter, with a tab for each course |
-| ⌨️ **Console** | A Python-style command line. `search("decorator")` searches both courses; `course("python")` or `course("ml")` picks which course `open()`, `quiz()` and `path_to()` use |
+| ⌨️ **Console** | A Python-style command line. `search("decorator")` searches every course; `course("python")`, `course("libs")` or `course("ml")` picks which course `open()`, `quiz()` and `path_to()` use |
 | 🎯 **Tour** | A 7-step guided tour of the main parts of the site |
 | 🌗 **Themes** | Dark (the default) and light, with progress saved in your browser |
 
@@ -35,6 +36,7 @@ You can use it in two ways:
 | Course | Chapters | Sections | Code examples | Flashcards | Quiz questions |
 |---|---|---|---|---|---|
 | Python | 20 | 184 | 515 | 382 | 207 |
+| Python libraries | 13 | 168 | 377 | 245 | 293 |
 | Machine learning | 24 | 439 | 862 | 512 | 665 |
 
 ---
@@ -152,9 +154,10 @@ clear()             clear the console
 │   ├── graph.json    # section graph and chapter dependencies
 │   ├── cards.json    # flashcards and quiz questions
 │   ├── search.json   # search index
-│   └── py/           # Python course: the same files, ch01–ch20
-├── img/              # 93 figures taken from the notebooks
-├── tools/            # build_seo.py (writes the pages below) and serve.py (local server)
+│   ├── py/           # Python course: the same files, ch01–ch20
+│   └── libs/         # Python libraries course: ch01–ch13, written by tools/build_libs.py
+├── img/              # figures taken from the notebooks (img/libs/ for the Python libraries course)
+├── tools/            # build_libs.py (Python libraries course), build_seo.py (writes the pages below) and serve.py (local server)
 ├── data-science-roadmap/, python-for-data-science/, machine-learning/,
 │   python-libraries/, deep-learning/, generative-ai/   # written by tools/build_seo.py
 ├── sitemap.xml, robots.txt                          # written by tools/build_seo.py
@@ -200,7 +203,14 @@ Every page has a normal URL, such as `/data-science-roadmap/`, `/python-for-data
 
 `tools/build_seo.py` writes each of those pages from `index.html`, with its own title, description, canonical link, structured data and text, so search engines can read it before any JavaScript runs. On course and stage pages that text stays visible under the route map. The script also writes `js/slugs.js`, `sitemap.xml` and `robots.txt`.
 
-Run it again after changing `index.html`, anything in `data/`, or the stages in `js/tracks.js`, and commit the output:
+The Python libraries course is built from the executed notebooks in the [PythonLibraries_Materials](https://github.com/Chandrima2005/PythonLibraries_Materials) repository. With that repository cloned next to this one:
+
+```bash
+python tools/build_libs.py    # notebooks → data/libs/ and img/libs/
+python tools/build_seo.py
+```
+
+Run `build_seo.py` again after changing `index.html`, anything in `data/`, or the stages in `js/tracks.js`, and commit the output:
 
 ```bash
 python tools/build_seo.py

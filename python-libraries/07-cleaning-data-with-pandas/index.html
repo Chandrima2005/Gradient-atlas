@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>Cleaning data with pandas – Python Libraries for Data Science Chapter 7 | Gradient Atlas</title>
+<meta name="description" content="Real data is never as tidy as the files you loaded in &lt;a class=&quot;xref&quot; href=&quot;#libs/ch6&quot;&gt;Chapter 6&lt;/a&gt;. Somebody types &quot;latte&quot; with spaces around it, a…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/07-cleaning-data-with-pandas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="Cleaning data with pandas – Python Libraries for Data Science Chapter 7 | Gradient Atlas">
+<meta property="og:description" content="Real data is never as tidy as the files you loaded in &lt;a class=&quot;xref&quot; href=&quot;#libs/ch6&quot;&gt;Chapter 6&lt;/a&gt;. Somebody types &quot;latte&quot; with spaces around it, a…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/07-cleaning-data-with-pandas/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Cleaning data with pandas", "headline": "Cleaning data with pandas", "description": "Real data is never as tidy as the files you loaded in <a class=\"xref\" href=\"#libs/ch6\">Chapter 6</a>. Somebody types \"latte\" with spaces around it, a…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/07-cleaning-data-with-pandas/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT26M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "Cleaning data with pandas", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/07-cleaning-data-with-pandas/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 7</p>
+<h1>Cleaning data with pandas</h1>
+<p class="lead">Real data is never as tidy as the files you loaded in &lt;a class=&quot;xref&quot; href=&quot;#libs/ch6&quot;&gt;Chapter 6&lt;/a&gt;. Somebody types &quot;latte&quot; with spaces around it, a till exports prices as &quot;Rs. 180&quot;, a store id is written in lower case, a row is saved twice. If you analyse such data directly, your counts and totals will be quietly wrong.</p>
+<article class="body"><div class="md"><p>In this chapter you will clean <code>orders_messy.csv</code>, a deliberately messy export of 1,525 Brew &amp; Byte order lines, plus the loyalty-card table <code>customers.csv</code>. By the end you will have a cleaning checklist, a toolkit for each common problem, and a reusable <code>clean_orders()</code> function that you can trust because it checks its own result. It builds on <a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/">Chapters 5 and 6</a>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/orders_messy.csv&quot;</span><span class="p">)</span>
+<span class="n">customers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/customers.csv&quot;</span><span class="p">)</span>
+<span class="n">menu</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/menu.csv&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">customers</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">menu</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(1525, 9) (600, 6) (10, 3)</pre></div></div>
+<h3 id="s7-1">7.1 A cleaning checklist</h3>
+<div class="md"><p>Cleaning goes faster when you follow the same steps every time. This is the order used in this chapter:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Question to ask</th>
+<th>Main tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Look</td>
+<td>What does the data look like? Which dtypes are wrong?</td>
+<td><code>head</code>, <code>info</code>, <code>value_counts</code></td>
+</tr>
+<tr>
+<td>2. Missing values</td>
+<td>Where are the gaps, and what do they mean?</td>
+<td><code>isna</code>, <code>dropna</code>, <code>fillna</code></td>
+</tr>
+<tr>
+<td>3. Duplicates</td>
+<td>Is any row recorded twice?</td>
+<td><code>duplicated</code>, <code>drop_duplicates</code></td>
+</tr>
+<tr>
+<td>4. Types</td>
+<td>Are numbers stored as numbers?</td>
+<td><code>str.replace</code>, <code>pd.to_numeric</code></td>
+</tr>
+<tr>
+<td>5. Text</td>
+<td>Are labels spelled consistently?</td>
+<td><code>str.strip</code>, <code>str.title</code>, <code>str.upper</code></td>
+</tr>
+<tr>
+<td>6. Dates</td>
+<td>Are dates real dates, read the right way round?</td>
+<td><code>pd.to_datetime(format=...)</code></td>
+</tr>
+<tr>
+<td>7. Outliers</td>
+<td>Are some values impossible or suspicious?</td>
+<td>quantiles, the IQR rule</td>
+</tr>
+<tr>
+<td>8. Validate</td>
+<td>Does the result meet every rule we expect?</td>
+<td><code>assert</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Always keep the raw data unchanged and build a cleaned copy. Then you can rerun the cleaning from scratch at any time.</p>
+<p>Step 1 is a look at the data. Two warning signs appear straight away in <code>info()</code>: <code>qty</code> is a float (whole numbers with gaps become floats, see <a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/#s5-4">5.4</a>) and <code>unit_price</code> is text, not a number.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">raw</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</code></pre><div class="outs"><pre class="out-text">&lt;class 'pandas.DataFrame'&gt;
+RangeIndex: 1525 entries, 0 to 1524
+Data columns (total 9 columns):
+ #   Column       Non-Null Count  Dtype  
+---  ------       --------------  -----  
+ 0   order_id     1525 non-null   int64  
+ 1   timestamp    1525 non-null   str    
+ 2   store_id     1525 non-null   str    
+ 3   customer_id  860 non-null    str    
+ 4   item         1525 non-null   str    
+ 5   category     1525 non-null   str    
+ 6   qty          1485 non-null   float64
+ 7   unit_price   1525 non-null   str    
+ 8   payment      1525 non-null   str    
+dtypes: float64(1), int64(1), str(7)
+memory usage: 107.4 KB</pre></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">store_id
+S3    571
+S1    393
+S4    322
+S2    227
+s3     12
+Name: count, dtype: int64
+item
+Croissant    117
+Green Tea     84
+  latte       30
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>The counts show a lower-case <code>s3</code> and an item <code>'  latte '</code> with stray spaces. Each would be counted as a separate store or product.</p></div>
+<h3 id="s7-2">7.2 Missing values</h3>
+<div class="md"><p><code>isna()</code> marks each missing value with <code>True</code>. Summing it counts the gaps per column, and taking the mean gives the share.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">missing</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">&quot;count&quot;</span><span class="p">:</span> <span class="n">raw</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot;share&quot;</span><span class="p">:</span> <span class="n">raw</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)})</span>
+<span class="n">missing</span><span class="p">[</span><span class="n">missing</span><span class="p">[</span><span class="s2">&quot;count&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>count</th>
+      <th>share</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>customer_id</th>
+      <td>665</td>
+      <td>0.436</td>
+    </tr>
+    <tr>
+      <th>qty</th>
+      <td>40</td>
+      <td>0.026</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Two columns have gaps, and they mean very different things:</p>
+<ul>
+<li><code>customer_id</code> is missing when a guest pays without a loyalty card. That is <strong>real information</strong>, not an error. We keep those rows and leave the gap.</li>
+<li><code>qty</code> is missing on 40 lines. Every order line sold at least one item, so the gap is a recording error.</li>
+</ul>
+<p>You have three choices for a gap: drop the row (<code>dropna</code>), fill it with a sensible value (<code>fillna</code>), or leave it. Look at the column before deciding.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">qty
+1.0     1090
+2.0      390
+NaN       40
+40.0       5
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>Nearly every line has a quantity of 1 or 2, and 1 is by far the most common (it is also the median). Filling the 40 gaps with 1 keeps those sales in the totals at the most likely value. Dropping them would lose 40 real sales.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">qty_filled</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;gaps before:&quot;</span><span class="p">,</span> <span class="n">raw</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot; after:&quot;</span><span class="p">,</span> <span class="n">qty_filled</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;rows if we dropped instead:&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">])))</span>
+</code></pre><div class="outs"><pre class="out-text">gaps before: 40  after: 0
+rows if we dropped instead: 1485</pre></div></div>
+<div class="md"><p><code>dropna(subset=[...])</code> only looks at the listed columns. Without <code>subset</code>, <code>dropna()</code> would also throw away every guest order because of the missing <code>customer_id</code>, which would be a serious mistake.</p>
+<p>The <code>age</code> column of <code>customers</code> has gaps too. For a column you will average, filling with the median is a common choice, but it shrinks the spread artificially. Here we prefer to keep the gaps and store age as a nullable integer (see <a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/#s5-4">5.4</a>), so later code can decide what to do.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;missing ages:&quot;</span><span class="p">,</span> <span class="n">customers</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">ages</span> <span class="o">=</span> <span class="n">customers</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;Int64&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ages</span><span class="o">.</span><span class="n">head</span><span class="p">(),</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">median age:&quot;</span><span class="p">,</span> <span class="n">ages</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">missing ages: 25
+0    25
+1    47
+2    44
+3    61
+4    40
+Name: age, dtype: Int64 
+median age: 42.0</pre></div></div>
+<div class="md"><p>Aggregations such as <code>median</code> skip missing values automatically.</p></div>
+<h3 id="s7-3">7.3 Duplicates</h3>
+<div class="md"><p>An exact duplicate is a row identical in every column, often caused by an export that ran twice. <code>duplicated()</code> marks every repeat after the first occurrence.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;exact duplicates:&quot;</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">raw</span><span class="p">[</span><span class="n">raw</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">exact duplicates: 25</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>order_id</th>
+      <th>timestamp</th>
+      <th>store_id</th>
+      <th>customer_id</th>
+      <th>item</th>
+      <th>category</th>
+      <th>qty</th>
+      <th>unit_price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1270</th>
+      <td>101992</td>
+      <td>15/03/2024 11:10</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Cookie</td>
+      <td>Bakery</td>
+      <td>2.0</td>
+      <td>70</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>1518</th>
+      <td>101992</td>
+      <td>15/03/2024 11:10</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Cookie</td>
+      <td>Bakery</td>
+      <td>2.0</td>
+      <td>70</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>1502</th>
+      <td>104737</td>
+      <td>02/07/2024 15:07</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Cold Brew</td>
+      <td>Coffee</td>
+      <td>2.0</td>
+      <td>200</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>919</th>
+      <td>104737</td>
+      <td>02/07/2024 15:07</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Cold Brew</td>
+      <td>Coffee</td>
+      <td>2.0</td>
+      <td>200</td>
+      <td>UPI</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>keep=False</code> marks <strong>all</strong> copies, so you can see the pairs side by side. <code>drop_duplicates()</code> keeps the first copy of each.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">1525 -&gt; 1500</pre></div></div>
+<div class="md"><p>Be careful with duplicates on a subset of columns. In this data one <code>order_id</code> can have several lines (a latte and a croissant in one order), so <code>drop_duplicates(subset=["order_id"])</code> would delete real sales. Only use <code>subset</code> when you know which columns should be unique.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;order ids that appear more than once:&quot;</span><span class="p">,</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;order_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">order ids that appear more than once: 21</pre></div></div>
+<h3 id="s7-4">7.4 Fixing types</h3>
+<div class="md"><p><code>unit_price</code> loaded as text because a few cells hold <code>"Rs. 180"</code> instead of <code>180</code>. <code>pd.to_numeric</code> converts text to numbers. With <code>errors="coerce"</code>, anything it cannot convert becomes <code>NaN</code> instead of raising an error, which is a quick way to find the bad cells.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">as_number</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">&quot;coerce&quot;</span><span class="p">)</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">as_number</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">&quot;unit_price&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">),</span> <span class="s2">&quot;cells failed:&quot;</span><span class="p">,</span> <span class="n">bad</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">15 cells failed: &lt;StringArray&gt;
+['Rs. 180']
+Length: 1, dtype: str</pre></div></div>
+<div class="md"><p>All the failures share one pattern, so we remove the prefix with <code>str.replace</code> and convert again. <code>regex=False</code> treats the pattern as plain text (the <code>.</code> would otherwise mean "any character").</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">price</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;Rs. &quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">price</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot;missing&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">int64 0 missing</pre></div></div>
+<div class="md"><p>Do not stop at "it converted". Check the values make sense. Every item has a fixed price on the menu, so compare. <code>map</code> looks up each item in a Series whose index is the item name.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">menu_price</span> <span class="o">=</span> <span class="n">menu</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;price&quot;</span><span class="p">]</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">()</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">menu_price</span><span class="p">)</span>
+<span class="n">wrong</span> <span class="o">=</span> <span class="n">price</span> <span class="o">!=</span> <span class="n">expected</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;prices that differ from the menu:&quot;</span><span class="p">,</span> <span class="n">wrong</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">wrong</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="s2">&quot;unit_price&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">prices that differ from the menu: 14</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>item</th>
+      <th>unit_price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>54</th>
+      <td>Sandwich</td>
+      <td>Rs. 180</td>
+    </tr>
+    <tr>
+      <th>74</th>
+      <td>Muffin</td>
+      <td>Rs. 180</td>
+    </tr>
+    <tr>
+      <th>197</th>
+      <td>Cappuccino</td>
+      <td>Rs. 180</td>
+    </tr>
+    <tr>
+      <th>241</th>
+      <td>Masala Chai</td>
+      <td>Rs. 180</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Fourteen of the "Rs. 180" cells are on items that do not cost 180 at all (a muffin, a cookie). Whatever system wrote them also wrote the wrong price. The menu is the trustworthy source, so the cleaning function in <a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/#s7-8">7.8</a> takes the price from the menu for those rows.</p>
+<p>Converting <code>qty</code> from float to a whole-number type is the last type fix. It only works once there are no gaps left.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">qty</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;int64&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qty</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">qty</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">int64 [ 1  2 40]</pre></div></div>
+<h3 id="s7-5">7.5 Cleaning text and standardising categories</h3>
+<div class="md"><p>Text columns support a family of <code>.str</code> methods that work on every value at once. The ones you will use most:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Effect on <code>"  latte "</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.str.strip()</code></td>
+<td><code>"latte"</code> (removes spaces at both ends)</td>
+</tr>
+<tr>
+<td><code>.str.title()</code></td>
+<td><code>"  Latte "</code></td>
+</tr>
+<tr>
+<td><code>.str.lower()</code> / <code>.str.upper()</code></td>
+<td><code>"  latte "</code> / <code>"  LATTE "</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Chain them to get one consistent spelling.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">item_clean</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">item_clean</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span> <span class="s2">&quot;distinct items&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">item_clean</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">11 -&gt; 10 distinct items
+item
+Latte          229
+Cappuccino     204
+Masala Chai    182
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>The stray <code>'  latte '</code> lines have joined the real <code>Latte</code> count, which makes Latte the best seller. Store ids follow the opposite convention (upper case), so they get <code>upper</code>:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_clean</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_clean</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">store_id
+S1    389
+S2    223
+S3    574
+S4    314
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>The same problem appears in <code>customers</code>: a few loyalty tiers are written in lower case.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="n">tier</span> <span class="o">=</span> <span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tier</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">tier
+Bronze    365
+Silver    157
+Gold       58
+silver      8
+bronze      7
+gold        5
+Name: count, dtype: int64
+tier
+Bronze    372
+Silver    165
+Gold       63
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>After standardising, it is good practice to check every value is one you expect. <code>isin</code> (see <a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/#s6-5">6.5</a>) does that in one line.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">assert</span> <span class="n">tier</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;Bronze&quot;</span><span class="p">,</span> <span class="s2">&quot;Silver&quot;</span><span class="p">,</span> <span class="s2">&quot;Gold&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">item_clean</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">menu</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;all categories valid&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">all categories valid</pre></div></div>
+<h3 id="s7-6">7.6 Parsing day-first dates</h3>
+<div class="md"><p>The messy file stores timestamps as text like <code>"21/04/2024 16:49"</code>: day first, then month. Left to guess, a date parser may read <code>"03/04/2024"</code> as 4 March (month first) instead of 3 April. The safe way is to say exactly what the format is with <code>format=</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="n">ts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">%d</span><span class="s2">/%m/%Y %H:%M&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">['21/04/2024 16:49', '20/11/2024 09:51', '21/07/2024 09:24']
+0   2024-04-21 16:49:00
+1   2024-11-20 09:51:00
+2   2024-07-21 09:24:00
+Name: timestamp, dtype: datetime64[us]</pre></div></div>
+<div class="md"><p>The codes mean: <code>%d</code> day, <code>%m</code> month, <code>%Y</code> four-digit year, <code>%H</code> hour (24-hour clock), <code>%M</code> minute. If any value does not match the format, pandas raises an error, which is exactly what you want: you find out instead of getting silently wrong dates. A quick range check confirms everything fell inside 2024.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="s2">&quot;to&quot;</span><span class="p">,</span> <span class="n">ts</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">2024-01-01 09:24:00 to 2024-12-31 20:05:00</pre></div></div>
+<div class="md"><p>The <code>joined</code> column of <code>customers</code> is already in the unambiguous year-month-day form, so it needs no format.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">joined</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;joined&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">joined</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">joined</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="n">joined</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">date</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">datetime64[us]</pre><pre class="out-text"> 2022-01-01 2024-09-22</pre></div></div>
+<div class="md"><p><a class="xref" href="/python-libraries/09-dates-and-time-series-in-pandas/">Chapter 9</a> does much more with dates once they are parsed.</p></div>
+<h3 id="s7-7">7.7 Outliers: spot them, then decide</h3>
+<div class="md"><p>An <strong>outlier</strong> is a value far from the rest. Some are errors, some are rare but real (a big office order). A simple, widely used rule is the <strong>IQR rule</strong>: compute the quartiles Q1 and Q3, their gap IQR = Q3 − Q1, and flag anything below Q1 − 1.5 × IQR or above Q3 + 1.5 × IQR.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">q1</span><span class="p">,</span> <span class="n">q3</span> <span class="o">=</span> <span class="n">qty</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span>
+<span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">,</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Q1=</span><span class="si">{</span><span class="n">q1</span><span class="si">}</span><span class="s2">, Q3=</span><span class="si">{</span><span class="n">q3</span><span class="si">}</span><span class="s2">, IQR=</span><span class="si">{</span><span class="n">iqr</span><span class="si">}</span><span class="s2">, keep values in [</span><span class="si">{</span><span class="n">low</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+
+<span class="n">outliers</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[(</span><span class="n">qty</span> <span class="o">&lt;</span> <span class="n">low</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">qty</span> <span class="o">&gt;</span> <span class="n">high</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">outliers</span><span class="p">),</span> <span class="s2">&quot;outliers&quot;</span><span class="p">)</span>
+<span class="n">outliers</span><span class="p">[[</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="s2">&quot;qty&quot;</span><span class="p">,</span> <span class="s2">&quot;unit_price&quot;</span><span class="p">]]</span>
+</code></pre><div class="outs"><pre class="out-text">Q1=1.0, Q3=2.0, IQR=1.0, keep values in [-0.5, 3.5]
+5 outliers</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>order_id</th>
+      <th>item</th>
+      <th>qty</th>
+      <th>unit_price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>218</th>
+      <td>118700</td>
+      <td>Cold Brew</td>
+      <td>40.0</td>
+      <td>200</td>
+    </tr>
+    <tr>
+      <th>229</th>
+      <td>129824</td>
+      <td>Cold Brew</td>
+      <td>40.0</td>
+      <td>200</td>
+    </tr>
+    <tr>
+      <th>290</th>
+      <td>109233</td>
+      <td>Espresso</td>
+      <td>40.0</td>
+      <td>120</td>
+    </tr>
+    <tr>
+      <th>846</th>
+      <td>107376</td>
+      <td>Masala Chai</td>
+      <td>40.0</td>
+      <td>90</td>
+    </tr>
+    <tr>
+      <th>1172</th>
+      <td>117523</td>
+      <td>Espresso</td>
+      <td>40.0</td>
+      <td>120</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>The rule only <strong>flags</strong> rows; you decide what to do with them. Here every outlier has a quantity of exactly 40 on a single drink or snack, while all other lines have 1 or 2. Forty identical espressos on one order line is not believable, and we have no way to know the true number, so we drop these five lines and record the decision. With different data (say, catering orders that really are large) you might keep them, or analyse them separately.</p>
+<p>The IQR rule works best on fairly symmetric data. For very skewed columns such as incomes, it flags many genuine values, so always look at the flagged rows before acting. <a class="xref" href="/python-libraries/11-statistical-plots-with-seaborn/">Chapter 11</a> shows box plots, which draw exactly these IQR fences.</p></div>
+<h3 id="s7-8">7.8 Validate, then wrap it all in a function</h3>
+<div class="md"><p>Cleaning code you run once in scattered cells is hard to repeat. Put each step in a small function that takes a DataFrame and returns a new one, then chain the steps with <code>.pipe</code>. <code>df.pipe(f, x)</code> simply means <code>f(df, x)</code>, but it reads top to bottom like a recipe.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">def</span><span class="w"> </span><span class="nf">fix_text</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">item</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                     <span class="n">store_id</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fix_types</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">menu_price</span><span class="p">):</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;Rs. &quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="n">timestamp</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">%d</span><span class="s2">/%m/%Y %H:%M&quot;</span><span class="p">),</span>
+        <span class="n">qty</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;int64&quot;</span><span class="p">),</span>
+        <span class="n">unit_price</span><span class="o">=</span><span class="n">price</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price</span> <span class="o">==</span> <span class="n">df</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">menu_price</span><span class="p">),</span> <span class="n">df</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">menu_price</span><span class="p">)),</span>
+    <span class="p">)</span>
+</code></pre></div>
+<div class="md"><p><code>where(cond, other)</code> keeps a value where <code>cond</code> is <code>True</code> and takes it from <code>other</code> elsewhere, so wrong prices are replaced by the menu price. Two more steps and the full pipeline:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">15 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">def</span><span class="w"> </span><span class="nf">drop_qty_outliers</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">max_qty</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">max_qty</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">clean_orders</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">menu</span><span class="p">):</span>
+    <span class="n">menu_price</span> <span class="o">=</span> <span class="n">menu</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;price&quot;</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">raw</span>
+            <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">fix_text</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">fix_types</span><span class="p">,</span> <span class="n">menu_price</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">drop_qty_outliers</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">clean_orders</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">menu</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">clean</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(1525, 9) -&gt; (1495, 9)</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>order_id</th>
+      <th>timestamp</th>
+      <th>store_id</th>
+      <th>customer_id</th>
+      <th>item</th>
+      <th>category</th>
+      <th>qty</th>
+      <th>unit_price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>102945</td>
+      <td>2024-04-21 16:49:00</td>
+      <td>S1</td>
+      <td>C0015</td>
+      <td>Sandwich</td>
+      <td>Food</td>
+      <td>1</td>
+      <td>220</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>108150</td>
+      <td>2024-11-20 09:51:00</td>
+      <td>S1</td>
+      <td>C0474</td>
+      <td>Sandwich</td>
+      <td>Food</td>
+      <td>1</td>
+      <td>220</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>122208</td>
+      <td>2024-07-21 09:24:00</td>
+      <td>S3</td>
+      <td>NaN</td>
+      <td>Croissant</td>
+      <td>Bakery</td>
+      <td>2</td>
+      <td>140</td>
+      <td>Card</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>fix_text</code> runs before <code>fix_types</code>, so the menu lookup sees clean item names. Note that <code>drop_qty_outliers</code> uses a fixed limit of 10 rather than recomputing the IQR: once you have decided what counts as impossible, a clear fixed rule is easier to explain and to reuse on next month's file.</p>
+<p>Now <strong>prove</strong> the result is clean. Each <code>assert</code> states one rule; if a future file breaks a rule, the cell stops with an error instead of letting bad data through.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">assert</span> <span class="n">clean</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;S1&quot;</span><span class="p">,</span> <span class="s2">&quot;S2&quot;</span><span class="p">,</span> <span class="s2">&quot;S3&quot;</span><span class="p">,</span> <span class="s2">&quot;S4&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">menu</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">menu</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;price&quot;</span><span class="p">]))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">2024</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;all checks passed&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">all checks passed
+order_id                int64
+timestamp      datetime64[us]
+store_id                  str
+customer_id               str
+item                      str
+category                  str
+qty                     int64
+unit_price              int64
+payment                   str
+dtype: object</pre></div></div>
+<div class="md"><p>All columns now have proper dtypes: dates, integers and text. From 1,525 raw lines we removed 25 duplicates and 5 impossible quantities, leaving 1,495.</p></div>
+<h3 id="s7-9">7.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df.dropna()</code> with no <code>subset</code></td>
+<td>Rows with harmless gaps (guest orders) disappear too</td>
+<td><code>df.dropna(subset=["qty"])</code></td>
+</tr>
+<tr>
+<td><code>fillna(0)</code> for a missing quantity</td>
+<td>Real sales count as zero and totals drop</td>
+<td>Choose a value that makes sense (here 1), or drop the rows</td>
+</tr>
+<tr>
+<td><code>str.replace("Rs. ", "")</code> thinking of regex</td>
+<td>With <code>regex=True</code>, <code>.</code> matches any character</td>
+<td>Pass <code>regex=False</code> for plain text</td>
+</tr>
+<tr>
+<td>Letting pandas guess day-first dates</td>
+<td><code>03/04</code> can become 4 March</td>
+<td><code>pd.to_datetime(s, format="%d/%m/%Y %H:%M")</code></td>
+</tr>
+<tr>
+<td><code>drop_duplicates(subset=["order_id"])</code></td>
+<td>Deletes real lines of multi-item orders</td>
+<td>Use exact duplicates, or a subset you know must be unique</td>
+</tr>
+<tr>
+<td>Deleting every IQR outlier automatically</td>
+<td>Genuine rare values are lost</td>
+<td>Look at flagged rows, then decide and document</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s7-10">7.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Count gaps per column</td>
+<td><code>df.isna().sum()</code></td>
+</tr>
+<tr>
+<td>Drop rows with gaps in some columns</td>
+<td><code>df.dropna(subset=["qty"])</code></td>
+</tr>
+<tr>
+<td>Fill gaps</td>
+<td><code>df["qty"].fillna(1)</code></td>
+</tr>
+<tr>
+<td>Find / drop exact duplicates</td>
+<td><code>df.duplicated().sum()</code>, <code>df.drop_duplicates()</code></td>
+</tr>
+<tr>
+<td>Text to number, bad cells to NaN</td>
+<td><code>pd.to_numeric(s, errors="coerce")</code></td>
+</tr>
+<tr>
+<td>Remove a fixed prefix</td>
+<td><code>s.str.replace("Rs. ", "", regex=False)</code></td>
+</tr>
+<tr>
+<td>Tidy text</td>
+<td><code>s.str.strip().str.title()</code></td>
+</tr>
+<tr>
+<td>Parse a known date format</td>
+<td><code>pd.to_datetime(s, format="%d/%m/%Y %H:%M")</code></td>
+</tr>
+<tr>
+<td>Look up values in another table</td>
+<td><code>s.map(menu.set_index("item")["price"])</code></td>
+</tr>
+<tr>
+<td>Keep or replace by condition</td>
+<td><code>s.where(cond, other)</code></td>
+</tr>
+<tr>
+<td>IQR fences</td>
+<td><code>q1, q3 = s.quantile([0.25, 0.75])</code></td>
+</tr>
+<tr>
+<td>Chain cleaning steps</td>
+<td><code>df.pipe(step1).pipe(step2, arg)</code></td>
+</tr>
+<tr>
+<td>Check a rule</td>
+<td><code>assert s.isin(allowed).all()</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s7-11">7.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> Write a function <code>clean_customers(df)</code> that title-cases <code>tier</code>, parses <code>joined</code> as a date and stores <code>age</code> as <code>Int64</code>. Check that only three tiers remain.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">clean_customers</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">tier</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">(),</span>
+                     <span class="n">joined</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;joined&quot;</span><span class="p">]),</span>
+                     <span class="n">age</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;Int64&quot;</span><span class="p">))</span>
+
+<span class="n">cust</span> <span class="o">=</span> <span class="n">clean_customers</span><span class="p">(</span><span class="n">customers</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cust</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;Bronze&quot;</span><span class="p">,</span> <span class="s2">&quot;Gold&quot;</span><span class="p">,</span> <span class="s2">&quot;Silver&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cust</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">customer_id               str
+name                      str
+age                     Int64
+home_store                str
+joined         datetime64[us]
+tier                      str
+dtype: object</pre></div></div>
+<div class="md"><p><strong>2.</strong> In the raw messy file, how many order lines have <strong>both</strong> a missing <code>qty</code> and a missing <code>customer_id</code>?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">both</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">raw</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">both</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">16</pre></div></div>
+<div class="md"><p><strong>3.</strong> Apply the IQR rule to <code>unit_price</code> in <code>clean</code>. Are any prices flagged? Explain why or why not.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">q1</span><span class="p">,</span> <span class="n">q3</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span>
+<span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="n">flagged</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[(</span><span class="n">clean</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q1</span><span class="p">,</span> <span class="n">q3</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">flagged</span><span class="p">))</span>
+<span class="c1"># None: every price is a menu price between 70 and 220, all well inside the fences.</span>
+</code></pre><div class="outs"><pre class="out-text">110.0 180.0 0</pre></div></div>
+<div class="md"><p><strong>4.</strong> Suppose a new export also writes some prices as <code>"Rs.200"</code> (no space). Make the price conversion robust to both forms and test it on a small Series.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="s2">&quot;180&quot;</span><span class="p">,</span> <span class="s2">&quot;Rs. 180&quot;</span><span class="p">,</span> <span class="s2">&quot;Rs.200&quot;</span><span class="p">])</span>
+<span class="n">fixed</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;Rs.&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fixed</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">fixed</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="p">[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">]</span>
+</code></pre><div class="outs"><pre class="out-text">[180, 180, 200]</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

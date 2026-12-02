@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>Grouping, joining and reshaping – Python Libraries for Data Science Chapter 8 | Gradient Atlas</title>
+<meta name="description" content="Most business questions are about groups: revenue &lt;strong&gt;per store&lt;/strong&gt;, orders &lt;strong&gt;per hour&lt;/strong&gt;, average spend &lt;strong&gt;per loyalty…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/08-grouping-joining-and-reshaping/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="Grouping, joining and reshaping – Python Libraries for Data Science Chapter 8 | Gradient Atlas">
+<meta property="og:description" content="Most business questions are about groups: revenue &lt;strong&gt;per store&lt;/strong&gt;, orders &lt;strong&gt;per hour&lt;/strong&gt;, average spend &lt;strong&gt;per loyalty…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/08-grouping-joining-and-reshaping/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Grouping, joining and reshaping", "headline": "Grouping, joining and reshaping", "description": "Most business questions are about groups: revenue <strong>per store</strong>, orders <strong>per hour</strong>, average spend <strong>per loyalty…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/08-grouping-joining-and-reshaping/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT25M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "Grouping, joining and reshaping", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/08-grouping-joining-and-reshaping/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 8</p>
+<h1>Grouping, joining and reshaping</h1>
+<p class="lead">Most business questions are about groups: revenue &lt;strong&gt;per store&lt;/strong&gt;, orders &lt;strong&gt;per hour&lt;/strong&gt;, average spend &lt;strong&gt;per loyalty tier&lt;/strong&gt;. Answering them often means combining tables too, because the city of a store lives in &lt;code&gt;stores.csv&lt;/code&gt; and the tier of a customer lives in &lt;code&gt;customers.csv&lt;/code&gt;. And sometimes the answer is right but the table has the wrong shape for a report or a chart.</p>
+<article class="body"><div class="md"><p>This chapter covers all three moves: grouping with <code>groupby</code>, joining with <code>merge</code> and <code>concat</code>, and reshaping with <code>pivot_table</code>, <code>melt</code>, <code>stack</code> and <code>unstack</code>. It builds on <a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/">Chapter 6</a> (loading and filtering) and uses the clean <code>orders.csv</code>; <a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/">Chapter 7</a> showed how to get messy data to this state.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">])</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">line_total</span><span class="o">=</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">])</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/stores.csv&quot;</span><span class="p">)</span>
+<span class="n">customers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/customers.csv&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">tier</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">())</span>
+<span class="n">menu</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/menu.csv&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">stores</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">customers</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">menu</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(53203, 10) (4, 4) (600, 6) (10, 3)</pre></div></div>
+<div class="md"><p>The loyalty tiers are title-cased on load, the fix from 7.5.</p></div>
+<h3 id="s8-1">8.1 Split, apply, combine</h3>
+<div class="md"><p>Every grouping operation follows the same three steps:</p>
+<ol>
+<li><strong>Split</strong> the rows into groups by the value of a key column (one group per store).</li>
+<li><strong>Apply</strong> a calculation to each group separately (sum the line totals).</li>
+<li><strong>Combine</strong> the results into a new table (one row per store).</li>
+</ol>
+<p>You could do it by hand with a loop and a filter (<a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/">Chapter 6</a>). It works, but it is slow and long.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">by_hand</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">store</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()):</span>
+    <span class="n">by_hand</span><span class="p">[</span><span class="n">store</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">store</span><span class="p">,</span> <span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">by_hand</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">{'S1': 2520200, 'S2': 1548340, 'S3': 3492800, 'S4': 2038500}</pre></div></div>
+<div class="md"><p><code>groupby</code> does all three steps in one line, and the result is a Series indexed by the group key.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">revenue</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">revenue</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">revenue</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span> <span class="o">==</span> <span class="n">by_hand</span>
+</code></pre><div class="outs"><pre class="out-text">store_id
+S1    2520200
+S2    1548340
+S3    3492800
+S4    2038500
+Name: line_total, dtype: int64</pre></div></div>
+<div class="md"><p>Read it aloud as: "group the orders by store, take the line total, sum it". S3 (Mumbai) has the highest revenue and S2 the lowest.</p></div>
+<h3 id="s8-2">8.2 Aggregating with agg</h3>
+<div class="md"><p><code>agg</code> applies one or more summary functions at once. A list of function names gives one column per function.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">&quot;sum&quot;</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;count&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sum</th>
+      <th>mean</th>
+      <th>count</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S1</th>
+      <td>2520200</td>
+      <td>180.3</td>
+      <td>13979</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>1548340</td>
+      <td>179.5</td>
+      <td>8625</td>
+    </tr>
+    <tr>
+      <th>S3</th>
+      <td>3492800</td>
+      <td>181.8</td>
+      <td>19216</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>2038500</td>
+      <td>179.1</td>
+      <td>11383</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>For real reports you usually want clear column names and different columns summarised in different ways. <strong>Named aggregation</strong> does both: each keyword becomes an output column, set to a pair <code>(input column, function)</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_summary</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span>
+    <span class="n">lines</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">),</span>
+    <span class="n">orders</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;nunique&quot;</span><span class="p">),</span>
+    <span class="n">avg_qty</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;qty&quot;</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">store_summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>revenue</th>
+      <th>lines</th>
+      <th>orders</th>
+      <th>avg_qty</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S1</th>
+      <td>2520200</td>
+      <td>13979</td>
+      <td>9367</td>
+      <td>1.25</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>1548340</td>
+      <td>8625</td>
+      <td>5732</td>
+      <td>1.25</td>
+    </tr>
+    <tr>
+      <th>S3</th>
+      <td>3492800</td>
+      <td>19216</td>
+      <td>12823</td>
+      <td>1.25</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>2038500</td>
+      <td>11383</td>
+      <td>7567</td>
+      <td>1.25</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>size</code> counts rows, while <code>nunique</code> counts distinct order ids. The gap between <code>lines</code> and <code>orders</code> tells you many orders have more than one line. A derived column finishes the summary.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_summary</span><span class="p">[</span><span class="s2">&quot;avg_order_value&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">store_summary</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">store_summary</span><span class="p">[</span><span class="s2">&quot;orders&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">store_summary</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;avg_order_value&quot;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>revenue</th>
+      <th>lines</th>
+      <th>orders</th>
+      <th>avg_qty</th>
+      <th>avg_order_value</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S3</th>
+      <td>3492800</td>
+      <td>19216</td>
+      <td>12823</td>
+      <td>1.25</td>
+      <td>272.4</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>1548340</td>
+      <td>8625</td>
+      <td>5732</td>
+      <td>1.25</td>
+      <td>270.1</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>2038500</td>
+      <td>11383</td>
+      <td>7567</td>
+      <td>1.25</td>
+      <td>269.4</td>
+    </tr>
+    <tr>
+      <th>S1</th>
+      <td>2520200</td>
+      <td>13979</td>
+      <td>9367</td>
+      <td>1.25</td>
+      <td>269.1</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<h3 id="s8-3">8.3 Several keys and the MultiIndex</h3>
+<div class="md"><p>Pass a list of keys to group by every combination, for example each store and category.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">sc</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">])[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">sc</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">store_id  category
+S1        Bakery       478820
+          Coffee      1398300
+          Food         352000
+          Tea          291080
+S2        Bakery       281670
+          Coffee       865220
+Name: line_total, dtype: int64</pre></div></div>
+<div class="md"><p>The result has a <strong>MultiIndex</strong>: two levels of row labels. You can select from it with <code>.loc</code> using the outer label, or a tuple for both.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">&quot;S2&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="s2">&quot;S2&quot;</span><span class="p">,</span> <span class="s2">&quot;Tea&quot;</span><span class="p">)])</span>
+</code></pre><div class="outs"><pre class="out-text">category
+Bakery    281670
+Coffee    865220
+Food      220000
+Tea       181450
+Name: line_total, dtype: int64
+181450</pre></div></div>
+<div class="md"><p>A MultiIndex is compact, but most later steps (merging, plotting, saving to CSV) are easier with ordinary columns. <code>reset_index()</code> turns the index levels back into columns (see <a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/#s5-4">5.4</a>). Alternatively, pass <code>as_index=False</code> to <code>groupby</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">flat</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">  store_id category  line_total
+0       S1   Bakery      478820
+1       S1   Coffee     1398300
+2       S1     Food      352000
+['store_id', 'category', 'line_total']</pre></div></div>
+<h3 id="s8-4">8.4 transform and filter</h3>
+<div class="md"><p><code>agg</code> shrinks each group to one row. Sometimes you want a group statistic <strong>next to every original row</strong>, for example to compute each line's share of its store's revenue. <code>transform</code> returns a result with the same index as the input, so it lines up with the rows.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_total</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;share_of_store&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">store_total</span>
+<span class="n">orders</span><span class="p">[[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;share_of_store&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>line_total</th>
+      <th>share_of_store</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>140</td>
+      <td>0.000056</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S1</td>
+      <td>180</td>
+      <td>0.000071</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S1</td>
+      <td>220</td>
+      <td>0.000087</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>The same idea at a coarser level gives each category's share of its store's revenue. First group by both keys, then divide by a <code>transform</code> over the store level.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cat_rev</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;category&quot;</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">cat_rev</span><span class="p">[</span><span class="s2">&quot;share&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">cat_rev</span><span class="p">[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cat_rev</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+<span class="n">cat_rev</span><span class="p">[</span><span class="n">cat_rev</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S1&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>category</th>
+      <th>line_total</th>
+      <th>share</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>Bakery</td>
+      <td>478820</td>
+      <td>0.190</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S1</td>
+      <td>Coffee</td>
+      <td>1398300</td>
+      <td>0.555</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S1</td>
+      <td>Food</td>
+      <td>352000</td>
+      <td>0.140</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S1</td>
+      <td>Tea</td>
+      <td>291080</td>
+      <td>0.115</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Coffee brings in more than half of S1's revenue. The shares within each store add up to 1:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">cat_rev</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">)[</span><span class="s2">&quot;share&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">store_id
+S1    1.0
+S2    1.0
+S3    1.0
+S4    1.0
+Name: share, dtype: float64</pre></div></div>
+<div class="md"><p><code>filter</code> keeps or drops <strong>whole groups</strong> based on a condition about the group. Here we keep only the lines of loyal customers: those with at least 70 order lines in the year. The function you pass receives one group (a small DataFrame) and must return <code>True</code> or <code>False</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">members</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">])</span>
+<span class="n">loyal</span> <span class="o">=</span> <span class="n">members</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;customer_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">g</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">70</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">),</span> <span class="s2">&quot;member lines -&gt;&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">loyal</span><span class="p">),</span> <span class="s2">&quot;lines from&quot;</span><span class="p">,</span> <span class="n">loyal</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span> <span class="s2">&quot;loyal customers&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">29063 member lines -&gt; 655 lines from 9 loyal customers</pre></div></div>
+<div class="md"><p>The result keeps the original rows (not one row per group), so you can analyse those customers' orders further.</p></div>
+<h3 id="s8-5">8.5 Joining tables with merge</h3>
+<div class="md"><p><code>orders</code> knows the <code>store_id</code> but not the city. <code>stores</code> knows the city. <code>merge</code> joins the two tables wherever the key column matches, like a lookup in a spreadsheet or a SQL join.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">with_city</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">stores</span><span class="p">[[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">with_city</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">with_city</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;city&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</code></pre><div class="outs"><pre class="out-text">(53203, 12)</pre><pre class="out-text">city
+Bengaluru    2038500
+Mumbai       3492800
+Pune         4068540
+Name: line_total, dtype: int64</pre></div></div>
+<div class="md"><p>Pune has two stores (S1 and S2), so its revenue is their total combined.</p></div>
+<h4 id="s8-5-1">8.5.1 Inner and left joins</h4>
+<div class="md"><p>The <code>how=</code> argument decides what happens to rows without a match:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th><code>how=</code></th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"inner"</code> (default)</td>
+<td>only keys found in <strong>both</strong> tables</td>
+</tr>
+<tr>
+<td><code>"left"</code></td>
+<td>every row of the left table; unmatched ones get <code>NaN</code></td>
+</tr>
+<tr>
+<td><code>"right"</code> / <code>"outer"</code></td>
+<td>every row of the right table / of both</td>
+</tr>
+</tbody>
+</table></div>
+<p>The difference matters. Imagine an old menu file that does not list Cookie yet:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">old_menu</span> <span class="o">=</span> <span class="n">menu</span><span class="p">[</span><span class="n">menu</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;Cookie&quot;</span><span class="p">][[</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="s2">&quot;price&quot;</span><span class="p">]]</span>
+
+<span class="n">inner</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">old_menu</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;inner&quot;</span><span class="p">)</span>
+<span class="n">left</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">old_menu</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">inner</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;lines with no menu price:&quot;</span><span class="p">,</span> <span class="n">left</span><span class="p">[</span><span class="s2">&quot;price&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">53203 47856 53203</pre><pre class="out-text">lines with no menu price: 5347</pre></div></div>
+<div class="md"><p>The inner join silently dropped every Cookie line, so any revenue computed from it would be too low. The left join kept all rows and the <code>NaN</code> prices point at the problem. When in doubt, use a left join and check for gaps.</p></div>
+<h4 id="s8-5-2">8.5.2 indicator= and validate=</h4>
+<div class="md"><p><code>indicator=True</code> adds a column <code>_merge</code> saying where each row came from. It is the quickest way to audit a join. Here we attach the loyalty tier to every order line.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">with_tier</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">customers</span><span class="p">[[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="s2">&quot;tier&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span>
+                         <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span> <span class="n">indicator</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">with_tier</span><span class="p">[</span><span class="s2">&quot;_merge&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">_merge
+both          29063
+left_only     24140
+right_only        0
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>The <code>left_only</code> rows are the guest orders with no <code>customer_id</code> (see <a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/#s7-2">7.2</a>); every member order found its customer. </p>
+<p><code>validate=</code> checks the relationship you expect between the keys. Each order line should match <strong>at most one</strong> customer, so the join is <code>"many_to_one"</code>. If <code>customers</code> ever contained a duplicated id, the merge would raise an error instead of silently doubling those order lines.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">checked</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">customers</span><span class="p">[[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="s2">&quot;tier&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span>
+                       <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">&quot;many_to_one&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">checked</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>   <span class="c1"># a left many-to-one join never adds rows</span>
+<span class="n">checked</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;tier&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">tier
+Bronze    180.4
+Gold      182.0
+Silver    179.2
+Name: line_total, dtype: float64</pre></div></div>
+<div class="md"><p>If both tables have a column with the same name that is not the key, pandas adds suffixes <code>_x</code> and <code>_y</code>. <code>orders</code> and <code>menu</code> both have <code>category</code>, so choose the columns you need or set <code>suffixes=</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">both</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">menu</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="n">suffixes</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;_order&quot;</span><span class="p">,</span> <span class="s2">&quot;_menu&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">both</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;category&quot;</span><span class="p">)])</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">both</span><span class="p">[</span><span class="s2">&quot;category_order&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">both</span><span class="p">[</span><span class="s2">&quot;category_menu&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</code></pre><div class="outs"><pre class="out-text">['category_order', 'category_menu']</pre></div></div>
+<h3 id="s8-6">8.6 Stacking tables with concat</h3>
+<div class="md"><p><code>merge</code> puts tables side by side by matching keys. <code>pd.concat</code> stacks tables <strong>on top of each other</strong>, for example monthly exports into one year, or a newly opened store appended to <code>stores</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">new_store</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">&quot;store_id&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;S5&quot;</span><span class="p">],</span> <span class="s2">&quot;city&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;Hyderabad&quot;</span><span class="p">],</span> <span class="s2">&quot;opened&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">2025</span><span class="p">],</span> <span class="s2">&quot;seats&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">36</span><span class="p">]})</span>
+<span class="n">all_stores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">stores</span><span class="p">,</span> <span class="n">new_store</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">all_stores</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>city</th>
+      <th>opened</th>
+      <th>seats</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>Pune</td>
+      <td>2018</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S2</td>
+      <td>Pune</td>
+      <td>2021</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S3</td>
+      <td>Mumbai</td>
+      <td>2019</td>
+      <td>55</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S4</td>
+      <td>Bengaluru</td>
+      <td>2022</td>
+      <td>32</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>S5</td>
+      <td>Hyderabad</td>
+      <td>2025</td>
+      <td>36</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>ignore_index=True</code> builds a fresh 0, 1, 2, ... index instead of keeping the old labels, which would repeat. The tables should have the same columns; missing columns are filled with <code>NaN</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">jan</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">feb</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">jan_feb</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">jan</span><span class="p">,</span> <span class="n">feb</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">jan</span><span class="p">),</span> <span class="s2">&quot;+&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">feb</span><span class="p">),</span> <span class="s2">&quot;=&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">jan_feb</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">4543 + 4347 = 8890</pre></div></div>
+<h3 id="s8-7">8.7 Pivot tables and crosstab</h3>
+<div class="md"><p>A <strong>pivot table</strong> is a grouped summary laid out as a grid: one key down the rows, another across the columns. It is the same calculation as grouping by two keys (<a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/#s8-3">8.3</a>), shaped for reading.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">grid</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;category&quot;</span><span class="p">,</span>
+                          <span class="n">values</span><span class="o">=</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+<span class="n">grid</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th>category</th>
+      <th>Bakery</th>
+      <th>Coffee</th>
+      <th>Food</th>
+      <th>Tea</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S1</th>
+      <td>478820</td>
+      <td>1398300</td>
+      <td>352000</td>
+      <td>291080</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>281670</td>
+      <td>865220</td>
+      <td>220000</td>
+      <td>181450</td>
+    </tr>
+    <tr>
+      <th>S3</th>
+      <td>640400</td>
+      <td>1978340</td>
+      <td>487300</td>
+      <td>386760</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>376880</td>
+      <td>1130060</td>
+      <td>287760</td>
+      <td>243800</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Coffee is the largest category in every store. <code>margins=True</code> adds row and column totals, labelled <code>All</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;payment&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span>
+                   <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;sum&quot;</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th>payment</th>
+      <th>Card</th>
+      <th>Cash</th>
+      <th>UPI</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S1</th>
+      <td>609470</td>
+      <td>373520</td>
+      <td>1537210</td>
+      <td>2520200</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>392030</td>
+      <td>235180</td>
+      <td>921130</td>
+      <td>1548340</td>
+    </tr>
+    <tr>
+      <th>S3</th>
+      <td>849920</td>
+      <td>534440</td>
+      <td>2108440</td>
+      <td>3492800</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>515950</td>
+      <td>317270</td>
+      <td>1205280</td>
+      <td>2038500</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>2367370</td>
+      <td>1460410</td>
+      <td>5772060</td>
+      <td>9599840</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>pd.crosstab</code> is a shortcut for counting how often each combination occurs. With <code>normalize="index"</code>, each row shows shares that add up to 1.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">],</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;payment&quot;</span><span class="p">],</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">&quot;index&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th>payment</th>
+      <th>Card</th>
+      <th>Cash</th>
+      <th>UPI</th>
+    </tr>
+    <tr>
+      <th>store_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S1</th>
+      <td>0.243</td>
+      <td>0.150</td>
+      <td>0.608</td>
+    </tr>
+    <tr>
+      <th>S2</th>
+      <td>0.254</td>
+      <td>0.150</td>
+      <td>0.596</td>
+    </tr>
+    <tr>
+      <th>S3</th>
+      <td>0.245</td>
+      <td>0.152</td>
+      <td>0.603</td>
+    </tr>
+    <tr>
+      <th>S4</th>
+      <td>0.253</td>
+      <td>0.155</td>
+      <td>0.592</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Every store has a similar payment mix, with UPI used for roughly 60% of lines.</p></div>
+<h3 id="s8-8">8.8 Reshaping: melt, stack and unstack</h3>
+<div class="md"><p>A table can be <strong>wide</strong> (one column per store, as in <code>grid</code>) or <strong>long</strong> (one row per store-and-category pair with a single value column). Wide is easier for people to read. Long is what grouping, merging and plotting libraries such as Seaborn (<a class="xref" href="/python-libraries/11-statistical-plots-with-seaborn/">Chapter 11</a>) prefer.</p>
+<p><code>melt</code> turns wide into long. <code>id_vars</code> are the columns to keep as they are; every other column becomes a row.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">wide</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">long</span> <span class="o">=</span> <span class="n">wide</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">&quot;category&quot;</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">long</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">long</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(4, 5) -&gt; (16, 3)</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>category</th>
+      <th>revenue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>Bakery</td>
+      <td>478820</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S2</td>
+      <td>Bakery</td>
+      <td>281670</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S3</td>
+      <td>Bakery</td>
+      <td>640400</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S4</td>
+      <td>Bakery</td>
+      <td>376880</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>S1</td>
+      <td>Coffee</td>
+      <td>1398300</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Going back from long to wide is <code>pivot</code> (no aggregation needed, because each pair appears once).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">back</span> <span class="o">=</span> <span class="n">long</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;category&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">back</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+</code></pre></div>
+<div class="md"><p><code>stack</code> and <code>unstack</code> do the same kind of reshape using the index. <code>unstack</code> moves the inner level of a MultiIndex into the columns, so the grouped Series from 8.3 becomes the grid. <code>stack</code> moves columns back into the index.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">from_groupby</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">from_groupby</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">grid</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">stack</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">True
+store_id  category
+S1        Bakery       478820
+          Coffee      1398300
+          Food         352000
+          Tea          291080
+dtype: int64</pre></div></div>
+<div class="md"><p>Use whichever fits: <code>pivot_table</code> and <code>melt</code> when you start from columns, <code>unstack</code> and <code>stack</code> when the keys are already in the index.</p></div>
+<h3 id="s8-9">8.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expecting a plain table after grouping by two keys</td>
+<td>You get a MultiIndex that is awkward to merge or save</td>
+<td><code>.reset_index()</code> or <code>groupby(..., as_index=False)</code></td>
+</tr>
+<tr>
+<td>Using <code>agg</code> when you need a value per row</td>
+<td>The result has one row per group and will not line up</td>
+<td>Use <code>transform</code></td>
+</tr>
+<tr>
+<td>Default inner <code>merge</code> with incomplete lookup tables</td>
+<td>Unmatched rows vanish without warning</td>
+<td><code>how="left"</code> plus <code>indicator=True</code>, then check</td>
+</tr>
+<tr>
+<td>Merging on a key that is not unique in the right table</td>
+<td>Rows are duplicated and totals inflate</td>
+<td><code>validate="many_to_one"</code></td>
+</tr>
+<tr>
+<td><code>concat</code> without <code>ignore_index=True</code></td>
+<td>Repeated index labels, confusing <code>.loc</code> results</td>
+<td><code>pd.concat([a, b], ignore_index=True)</code></td>
+</tr>
+<tr>
+<td><code>pivot</code> when a pair appears more than once</td>
+<td><code>ValueError: Index contains duplicate entries</code></td>
+<td>Use <code>pivot_table</code> with an <code>aggfunc</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s8-10">8.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sum per group</td>
+<td><code>df.groupby("store_id")["line_total"].sum()</code></td>
+</tr>
+<tr>
+<td>Named aggregations</td>
+<td><code>df.groupby("k").agg(total=("x", "sum"), n=("x", "size"))</code></td>
+</tr>
+<tr>
+<td>Several keys, flat result</td>
+<td><code>df.groupby(["a", "b"], as_index=False)["x"].sum()</code></td>
+</tr>
+<tr>
+<td>Group value on every row</td>
+<td><code>df.groupby("k")["x"].transform("sum")</code></td>
+</tr>
+<tr>
+<td>Keep whole groups</td>
+<td><code>df.groupby("k").filter(lambda g: len(g) &gt;= 70)</code></td>
+</tr>
+<tr>
+<td>Join on a key</td>
+<td><code>a.merge(b, on="key", how="left")</code></td>
+</tr>
+<tr>
+<td>Audit / check a join</td>
+<td><code>indicator=True</code>, <code>validate="many_to_one"</code></td>
+</tr>
+<tr>
+<td>Stack tables vertically</td>
+<td><code>pd.concat([a, b], ignore_index=True)</code></td>
+</tr>
+<tr>
+<td>Pivot table</td>
+<td><code>df.pivot_table(index="a", columns="b", values="x", aggfunc="sum")</code></td>
+</tr>
+<tr>
+<td>Count combinations</td>
+<td><code>pd.crosstab(df["a"], df["b"], normalize="index")</code></td>
+</tr>
+<tr>
+<td>Wide to long</td>
+<td><code>wide.melt(id_vars="a", var_name="b", value_name="x")</code></td>
+</tr>
+<tr>
+<td>Long to wide</td>
+<td><code>long.pivot(index="a", columns="b", values="x")</code></td>
+</tr>
+<tr>
+<td>Index level to columns / back</td>
+<td><code>s.unstack()</code>, <code>df.stack()</code></td>
+</tr>
+<tr>
+<td>MultiIndex to columns</td>
+<td><code>df.reset_index()</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s8-11">8.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> For each payment method, compute the number of order lines, the total revenue and the average line total, with clear column names. Which method brings in the most revenue?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">pay</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;payment&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">lines</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">),</span>
+    <span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span>
+    <span class="n">avg_line</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pay</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">         lines  revenue  avg_line
+payment                          
+UPI      31953  5772060     180.6
+Card     13174  2367370     179.7
+Cash      8076  1460410     180.8</pre></div></div>
+<div class="md"><p><strong>2.</strong> Add a column <code>item_share</code> to <code>orders</code> giving each line's share of the total revenue of <strong>its item</strong>. Check that the shares of each item add up to 1.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item_share&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+<span class="n">check</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;item_share&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">check</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">check</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">item
+Cappuccino    1.0
+Cold Brew     1.0
+Cookie        1.0
+Name: item_share, dtype: float64</pre></div></div>
+<div class="md"><p><strong>3.</strong> Join <code>orders</code> with <code>customers</code> to find the total revenue per <strong>home store</strong> of the customer (ignore guest orders). Use <code>validate=</code> to make sure no rows are duplicated.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+    <span class="n">customers</span><span class="p">[[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="s2">&quot;home_store&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">&quot;many_to_one&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;home_store&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">home_store
+S1    1541490
+S2     881580
+S3    1573740
+S4    1241510
+Name: line_total, dtype: int64</pre></div></div>
+<div class="md"><p><strong>4.</strong> Build a pivot table of the <strong>number of distinct orders</strong> per store (rows) and payment method (columns). Then melt it into a long table with columns <code>store_id</code>, <code>payment</code> and <code>orders</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [30]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">pv</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;payment&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;nunique&quot;</span><span class="p">)</span>
+<span class="n">long_pv</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">&quot;payment&quot;</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">&quot;orders&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pv</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">long_pv</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">payment   Card  Cash   UPI
+store_id                  
+S1        3083  1978  6712
+S2        1979  1226  4020
+S3        4280  2751  9005
+S4        2567  1660  5291
+  store_id payment  orders
+0       S1    Card    3083
+1       S2    Card    1979
+2       S3    Card    4280
+3       S4    Card    2567</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

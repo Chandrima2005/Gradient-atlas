@@ -26,16 +26,16 @@ COURSES = {
     'py': dict(name='Python for Data Science', short='Python', dir='data/py/', url='/python-for-data-science/', pfx='py/', key='py/route',
                title='Python for Data Science: Free Course | Gradient Atlas',
                lead='Learn Python for data science, from the fundamentals to OOP, generators, concurrency, databases and Pydantic.'),
+    'libs': dict(name='Python Libraries for Data Science', short='Python libraries', dir='data/libs/', url='/python-libraries/', pfx='libs/', key='libs/route',
+                 title='Python Libraries for Data Science: NumPy, pandas, Matplotlib | Gradient Atlas',
+                 lead='NumPy, pandas, Matplotlib, Seaborn and SciPy: the data toolkit every data scientist uses after learning Python, ending in a full analysis project.'),
     'ml': dict(name='Machine Learning', short='Machine learning', dir='data/', url='/machine-learning/', pfx='', key='route-ml',
                title='Machine Learning for Data Science: Free Course | Gradient Atlas',
                lead='Every classic machine learning algorithm built from scratch in NumPy, then checked against scikit-learn.'),
 }
-STAGE_URL = {'python': COURSES['py']['url'], 'libs': '/python-libraries/', 'ml': COURSES['ml']['url'],
+STAGE_URL = {'python': COURSES['py']['url'], 'libs': COURSES['libs']['url'], 'ml': COURSES['ml']['url'],
              'dl': '/deep-learning/', 'genai': '/generative-ai/'}
 STAGE_PAGE = {  # the stages that are not live yet
-    'libs': ('Python Libraries for Data Science: NumPy, pandas, Matplotlib | Gradient Atlas',
-             'Python libraries for data science',
-             'NumPy, pandas, Matplotlib, Seaborn and SciPy: the data toolkit every data scientist uses after learning Python.'),
     'dl': ('Deep Learning Roadmap: Neural Networks to Transformers | Gradient Atlas',
            'Deep learning roadmap',
            'A deep learning roadmap from a single neuron to transformers: backpropagation, optimisers, PyTorch, CNNs, RNNs and attention.'),
@@ -83,13 +83,13 @@ def chapter_url(cid, n, frag=''):
 
 
 def fix_links(body):
-    # the notes link with #keys (no prefix: ML, py/: Python), the same rule as js/paths.js
+    # the notes link with #keys (no prefix: ML, py/: Python, libs/: Python libraries), the same rule as js/paths.js
     def sub(m):
-        cid, target = ('py' if m.group(1) else 'ml'), m.group(2)
+        cid, target = (m.group(1) or 'ml/')[:-1], m.group(2)
         if target.startswith('ch'):
             return f'href="{chapter_url(cid, int(target[2:]))}"'
         return f'href="{chapter_url(cid, int(re.match(r"s(\d+)", target).group(1)), target)}"'
-    body = re.sub(r'href="#(py/)?((?:ch\d+)|(?:s\d+(?:-\d+)+))"', sub, body)
+    body = re.sub(r'href="#((?:py|libs)/)?((?:ch\d+)|(?:s\d+(?:-\d+)+))"', sub, body)
     return body.replace('src="img/', 'src="/img/')
 
 

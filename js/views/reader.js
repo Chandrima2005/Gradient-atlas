@@ -45,7 +45,7 @@ const Reader = {
       if (db) { const paint = () => { db.textContent = done.has(n) ? '✓ Completed' : 'Mark as complete'; db.classList.toggle('is-done', done.has(n)); }; paint();
         db.onclick = () => { done.has(n) ? done.delete(n) : done.add(n); saveDone(); paint(); if (Metro.built) Metro.render(); toast(done.has(n) ? `${chLabel(n)} marked complete` : `${chLabel(n)} unmarked`); }; }
       // same title as the page tools/build_seo.py writes for this chapter
-      setTitle(`${c.title} – ${C.id === 'py' ? 'Python for Data Science' : 'Machine Learning'} Chapter ${n} | Gradient Atlas`);
+      setTitle(`${c.title} – ${({ py: 'Python for Data Science', libs: 'Python Libraries' })[C.id] || 'Machine Learning'} Chapter ${n} | Gradient Atlas`);
     }
     requestAnimationFrame(() => {
       if (target) { const el = document.getElementById(target); if (el) { const d = el.closest('details.sec'); if (d) d.open = true; (el.classList.contains('anchor') && d ? d : el).scrollIntoView({ block: 'start' }); return; } }
@@ -63,8 +63,8 @@ const Reader = {
   toc(c) {
     const el = $('#rtoc');
     el.style.setProperty('--pc', `var(${PV[c.part]})`);
-    const tabs = `<div class="ctabs" role="tablist" aria-label="Course">${Object.values(COURSES).sort((a, b) => a.stage - b.stage).map(x => `<a role="tab" href="${LC(x.id, 'ch' + store.get(x.id === 'ml' ? 'lastCh' : x.id + '.lastCh', x.first))}" class="${x.id === C.id ? 'on' : ''}" aria-selected="${x.id === C.id}">${x.id === 'ml' ? 'ML' : x.name}</a>`).join('')}</div>`;
-    const back = `<a class="rback" id="rback" href="${toPath(C.id === 'ml' ? 'route-ml' : 'py/route')}" aria-label="Back"><span aria-hidden="true">←</span> Back</a>`;
+    const tabs = `<div class="ctabs" role="tablist" aria-label="Course">${Object.values(COURSES).sort((a, b) => a.stage - b.stage).map(x => `<a role="tab" href="${LC(x.id, 'ch' + store.get(x.id === 'ml' ? 'lastCh' : x.id + '.lastCh', x.first))}" class="${x.id === C.id ? 'on' : ''}" aria-selected="${x.id === C.id}">${x.short}</a>`).join('')}</div>`;
+    const back = `<a class="rback" id="rback" href="${toPath(C.id === 'ml' ? 'route-ml' : C.pfx + 'route')}" aria-label="Back"><span aria-hidden="true">←</span> Back</a>`;
     el.innerHTML = `${back}${tabs}<select id="chsel" aria-label="${C.name} chapter">${M.chapters.map(x => `<option value="${x.n}" ${x.n === c.n ? 'selected' : ''}>${C.id === 'ml' && x.n === 25 ? 'A' : pad2(x.n)} · ${esc(x.title)}${done.has(x.n) ? ' ✓' : ''}</option>`).join('')}</select>
       <div class="links">${c.sections.map(s => `<a href="${L(s.id)}" class="l${s.lvl} ${isRead(s.id) ? 'seen' : ''}" data-id="${s.id}"><span class="d"></span><span>${s.num} ${esc(s.title)}</span></a>`).join('')}</div>`;
     $('#chsel').onchange = e => goC('ch' + e.target.value);

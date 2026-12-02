@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>Project: analysing a year of coffee-shop sales – Python Libraries for Data Science Chapter 13 | Gradient Atlas</title>
+<meta name="description" content="This chapter is a complete analysis from start to finish. You are the new data analyst at Brew &amp;amp; Byte, and the owners hand you a year of sales data…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="Project: analysing a year of coffee-shop sales – Python Libraries for Data Science Chapter 13 | Gradient Atlas">
+<meta property="og:description" content="This chapter is a complete analysis from start to finish. You are the new data analyst at Brew &amp;amp; Byte, and the owners hand you a year of sales data…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Project: analysing a year of coffee-shop sales", "headline": "Project: analysing a year of coffee-shop sales", "description": "This chapter is a complete analysis from start to finish. You are the new data analyst at Brew &amp; Byte, and the owners hand you a year of sales data…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT26M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "Project: analysing a year of coffee-shop sales", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 13</p>
+<h1>Project: analysing a year of coffee-shop sales</h1>
+<p class="lead">This chapter is a complete analysis from start to finish. You are the new data analyst at Brew &amp;amp; Byte, and the owners hand you a year of sales data with a list of questions. You will load and clean the data, build useful columns, join the tables, summarise, chart, test one claim statistically and write up what you found.</p>
+<article class="body"><div class="md"><p>Nothing here is new. Every step uses a tool from an earlier chapter, and each section says which one. The goal is to see how the pieces fit together in a real workflow, and to practise the habit that matters most: <strong>start from questions, not from code</strong>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">&quot;whitegrid&quot;</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="s13-1">13.1 The questions</h3>
+<div class="md"><p>Before writing any code, write down what you want to know. It keeps the analysis focused and tells you which columns you need. The owners asked:</p>
+<ol>
+<li><strong>Where does the money come from?</strong> Which stores, which items and which hours bring in the most revenue?</li>
+<li><strong>When are we busiest?</strong> How much bigger are weekends? Is December really a strong month?</li>
+<li><strong>Does rain hurt sales?</strong> Staff say rainy days are quiet. Is that real or just a feeling? (We will test it.)</li>
+<li><strong>Does heat sell Cold Brew?</strong> Should we stock more on hot days?</li>
+<li><strong>Are loyalty customers worth it?</strong> Do card holders spend more per order than walk-ins?</li>
+<li><strong>Do customer tiers mean anything?</strong> Do Gold customers actually spend more than Bronze?</li>
+</ol>
+<p>For each question, note what you will need: question 3 needs daily revenue joined with rainfall, question 6 needs orders joined with customers, and so on.</p></div>
+<h3 id="s13-2">13.2 Load and check the data</h3>
+<div class="md"><p>First look before you touch anything (<a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/">Chapter 6</a>): shape, types, missing values. <code>parse_dates</code> turns the timestamp text into real datetimes (<a class="xref" href="/python-libraries/09-dates-and-time-series-in-pandas/">Chapter 9</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">])</span>
+<span class="n">customers</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/customers.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;joined&quot;</span><span class="p">])</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/stores.csv&quot;</span><span class="p">)</span>
+<span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">])</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">df</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;orders&quot;</span><span class="p">,</span> <span class="n">orders</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;customers&quot;</span><span class="p">,</span> <span class="n">customers</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;stores&quot;</span><span class="p">,</span> <span class="n">stores</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;weather&quot;</span><span class="p">,</span> <span class="n">weather</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">10s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">orders     (53203, 9)
+customers  (600, 6)
+stores     (4, 4)
+weather    (1098, 4)</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>order_id</th>
+      <th>timestamp</th>
+      <th>store_id</th>
+      <th>customer_id</th>
+      <th>item</th>
+      <th>category</th>
+      <th>qty</th>
+      <th>unit_price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>100001</td>
+      <td>2024-01-01 17:24:00</td>
+      <td>S1</td>
+      <td>C0417</td>
+      <td>Croissant</td>
+      <td>Bakery</td>
+      <td>1</td>
+      <td>140</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>100002</td>
+      <td>2024-01-01 12:28:00</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Masala Chai</td>
+      <td>Tea</td>
+      <td>2</td>
+      <td>90</td>
+      <td>UPI</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>100003</td>
+      <td>2024-01-01 16:56:00</td>
+      <td>S1</td>
+      <td>NaN</td>
+      <td>Sandwich</td>
+      <td>Food</td>
+      <td>1</td>
+      <td>220</td>
+      <td>UPI</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">order_id                int64
+timestamp      datetime64[us]
+store_id                  str
+customer_id               str
+item                      str
+category                  str
+qty                     int64
+unit_price              int64
+payment                   str
+dtype: object
+
+order_id           0
+timestamp          0
+store_id           0
+customer_id    24140
+item               0
+category           0
+qty                0
+unit_price         0
+payment            0
+dtype: int64</pre></div></div>
+<div class="md"><p>Text columns load as <code>str</code> (pandas 3) and the timestamp is a datetime. The only missing values are in <code>customer_id</code>. That is not an error: an empty customer means a <strong>walk-in</strong> who did not show a loyalty card. We keep these rows and will use the gap as information.</p>
+<p>A few quick sanity checks catch problems early. An <code>assert</code> stops the notebook if a check fails.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">assert</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">2024</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stores in orders:&quot;</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;orders:&quot;</span><span class="p">,</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;order_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span> <span class="s2">&quot; order lines:&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">stores in orders: ['S1', 'S2', 'S3', 'S4']
+orders: 35489  order lines: 53203</pre></div></div>
+<div class="md"><p>One order can contain several lines (a latte and a croissant are two rows with the same <code>order_id</code>). Keep this in mind: counting rows counts <strong>items</strong>, not <strong>orders</strong>.</p></div>
+<h3 id="s13-3">13.3 Clean the customer table</h3>
+<div class="md"><p>The customers file has two known issues (see <a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/">Chapter 7</a>): some ages are missing, and the tier is not always spelled the same way.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;missing ages:&quot;</span><span class="p">,</span> <span class="n">customers</span><span class="p">[</span><span class="s2">&quot;age&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">tier
+Bronze    365
+Silver    157
+Gold       58
+silver      8
+bronze      7
+gold        5
+Name: count, dtype: int64
+missing ages: 25</pre></div></div>
+<div class="md"><p>"gold" and "Gold" would be counted as different tiers. Standardising the text fixes it. We leave missing ages as they are, since we do not need age for our questions, and guessing a value would only add noise.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">customers</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">])</span> <span class="o">==</span> <span class="p">{</span><span class="s2">&quot;Bronze&quot;</span><span class="p">,</span> <span class="s2">&quot;Silver&quot;</span><span class="p">,</span> <span class="s2">&quot;Gold&quot;</span><span class="p">}</span>
+</code></pre><div class="outs"><pre class="out-text">tier
+Bronze    372
+Silver    165
+Gold       63
+Name: count, dtype: int64</pre></div></div>
+<div class="md"><p>Three clean tiers. Note that we reassigned the column instead of using <code>inplace=True</code>, as pandas 3 expects.</p></div>
+<h3 id="s13-4">13.4 Build features</h3>
+<div class="md"><p>Most questions need columns that are not in the raw file. We add them once, here, so every later section can use them (<a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/">Chapters 5 and 9</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;hour&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">hour</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;weekday&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_name</span><span class="p">()</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;month&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;is_member&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+
+<span class="n">orders</span><span class="p">[[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="s2">&quot;hour&quot;</span><span class="p">,</span> <span class="s2">&quot;weekday&quot;</span><span class="p">,</span> <span class="s2">&quot;month&quot;</span><span class="p">,</span> <span class="s2">&quot;is_member&quot;</span><span class="p">,</span> <span class="s2">&quot;line_total&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>timestamp</th>
+      <th>date</th>
+      <th>hour</th>
+      <th>weekday</th>
+      <th>month</th>
+      <th>is_member</th>
+      <th>line_total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2024-01-01 17:24:00</td>
+      <td>2024-01-01</td>
+      <td>17</td>
+      <td>Monday</td>
+      <td>1</td>
+      <td>True</td>
+      <td>140</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2024-01-01 12:28:00</td>
+      <td>2024-01-01</td>
+      <td>12</td>
+      <td>Monday</td>
+      <td>1</td>
+      <td>False</td>
+      <td>180</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2024-01-01 16:56:00</td>
+      <td>2024-01-01</td>
+      <td>16</td>
+      <td>Monday</td>
+      <td>1</td>
+      <td>False</td>
+      <td>220</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>day_name()</code> gives text, which would sort alphabetically (Friday first). We keep a list of the days in the right order to use when sorting and plotting.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">DAYS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Monday&quot;</span><span class="p">,</span> <span class="s2">&quot;Tuesday&quot;</span><span class="p">,</span> <span class="s2">&quot;Wednesday&quot;</span><span class="p">,</span> <span class="s2">&quot;Thursday&quot;</span><span class="p">,</span> <span class="s2">&quot;Friday&quot;</span><span class="p">,</span> <span class="s2">&quot;Saturday&quot;</span><span class="p">,</span> <span class="s2">&quot;Sunday&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;total revenue for 2024: </span><span class="si">{</span><span class="n">orders</span><span class="p">[</span><span class="s1">&#39;line_total&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> rupees&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">total revenue for 2024: 9,599,840 rupees</pre></div></div>
+<h3 id="s13-5">13.5 Join the tables</h3>
+<div class="md"><p>Questions about cities, weather and tiers need the other tables. Two joins do most of the work (<a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>).</p>
+<p><strong>Store-day table.</strong> Weather is recorded per city per day, so we first summarise orders to one row per store per day, then attach the city and the weather. A helper column with Cold Brew cups (0 for every other item) lets one <code>groupby</code> count them too.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">13 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;cold_brew_qty&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;Cold Brew&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">daily</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">])</span>
+         <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span>
+              <span class="n">n_orders</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;nunique&quot;</span><span class="p">),</span>
+              <span class="n">cold_brew</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;cold_brew_qty&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">reset_index</span><span class="p">())</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">stores</span><span class="p">[[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="s2">&quot;seats&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">weather</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">&quot;many_to_one&quot;</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">daily</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>       <span class="c1"># every store-day found its weather</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">daily</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(1464, 9)</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>date</th>
+      <th>revenue</th>
+      <th>n_orders</th>
+      <th>cold_brew</th>
+      <th>city</th>
+      <th>seats</th>
+      <th>temp_c</th>
+      <th>rain_mm</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>2024-01-01</td>
+      <td>6650</td>
+      <td>22</td>
+      <td>4</td>
+      <td>Pune</td>
+      <td>40</td>
+      <td>23.4</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S1</td>
+      <td>2024-01-02</td>
+      <td>6040</td>
+      <td>18</td>
+      <td>3</td>
+      <td>Pune</td>
+      <td>40</td>
+      <td>19.7</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S1</td>
+      <td>2024-01-03</td>
+      <td>5940</td>
+      <td>25</td>
+      <td>3</td>
+      <td>Pune</td>
+      <td>40</td>
+      <td>23.7</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p><code>validate="many_to_one"</code> makes pandas check that each store-day matches at most one weather row; if the weather file had duplicates, the merge would fail loudly instead of silently multiplying rows. The <code>assert</code> checks the other direction: no store-day was left without weather.</p>
+<p><strong>Orders with customers.</strong> A left join keeps every order line, including walk-ins, whose customer columns simply stay empty.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders_c</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">customers</span><span class="p">[[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="s2">&quot;tier&quot;</span><span class="p">,</span> <span class="s2">&quot;home_store&quot;</span><span class="p">]],</span>
+                        <span class="n">on</span><span class="o">=</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s2">&quot;many_to_one&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders_c</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>        <span class="c1"># a left join must not add rows</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">orders_c</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">tier
+NaN       24140
+Bronze    17897
+Silver     8113
+Gold       3053
+Name: count, dtype: int64</pre></div></div>
+<h3 id="s13-6">13.6 Where does the money come from?</h3>
+<h4 id="s13-6-1">13.6.1 By store</h4>
+<div class="md"><p>Total revenue tells you which store is biggest. Revenue per seat is fairer when stores have different sizes.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">by_store</span> <span class="o">=</span> <span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">,</span> <span class="s2">&quot;seats&quot;</span><span class="p">])[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">share</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                    <span class="n">per_seat</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;seats&quot;</span><span class="p">])</span>
+            <span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s2">&quot;share&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;per_seat&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}))</span>
+<span class="n">by_store</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>city</th>
+      <th>seats</th>
+      <th>revenue</th>
+      <th>share</th>
+      <th>per_seat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>Pune</td>
+      <td>40</td>
+      <td>2520200</td>
+      <td>0.263</td>
+      <td>63005.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S2</td>
+      <td>Pune</td>
+      <td>24</td>
+      <td>1548340</td>
+      <td>0.161</td>
+      <td>64514.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S3</td>
+      <td>Mumbai</td>
+      <td>55</td>
+      <td>3492800</td>
+      <td>0.364</td>
+      <td>63505.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S4</td>
+      <td>Bengaluru</td>
+      <td>32</td>
+      <td>2038500</td>
+      <td>0.212</td>
+      <td>63703.0</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">by_store</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot; &quot;</span> <span class="o">+</span> <span class="n">by_store</span><span class="p">[</span><span class="s2">&quot;city&quot;</span><span class="p">],</span> <span class="n">by_store</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e5</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Revenue (lakh rupees)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Revenue by store, 2024&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_01.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>S3 in Mumbai is the biggest store and earns the most, and S2 the least. Per seat, though, the four stores are close: revenue tracks the number of seats almost exactly. Bigger stores earn more because they serve more people, not because each seat works harder.</p></div>
+<h4 id="s13-6-2">13.6.2 By item</h4>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">by_item</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;item&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">by_item</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by_item</span> <span class="o">/</span> <span class="mf">1e5</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Revenue (lakh rupees)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Item&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Revenue by item, 2024&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">by_category</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;category&quot;</span><span class="p">)[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">by_category</span> <span class="o">/</span> <span class="n">by_category</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_02.png" alt="Figure produced by the cell above" loading="lazy"></figure><pre class="out-text">category
+Coffee    0.560
+Bakery    0.185
+Food      0.140
+Tea       0.115
+Name: line_total, dtype: float64</pre></div></div>
+<div class="md"><p>Latte is the top earner, ahead of Cappuccino, Sandwich and Cold Brew. The cheap items (Cookie, Green Tea) bring in the least. By category, coffee drinks bring in more than half of all revenue.</p></div>
+<h4 id="s13-6-3">13.6.3 By hour and weekday</h4>
+<div class="md"><p>A heatmap shows two dimensions at once (<a class="xref" href="/python-libraries/11-statistical-plots-with-seaborn/">Chapter 11</a>). Each cell is the <strong>average</strong> revenue in that hour on that weekday, so days that occur 52 or 53 times are comparable.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">n_days</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;weekday&quot;</span><span class="p">)[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+<span class="n">grid</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;weekday&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;hour&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">&quot;sum&quot;</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">div</span><span class="p">(</span><span class="n">n_days</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">DAYS</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrBr&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cbar_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;Avg revenue (rupees)&quot;</span><span class="p">})</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Hour of day&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Average revenue by weekday and hour (all stores)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_03.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The darkest band is the morning rush around 8:00–10:00, with a second, smaller peak at lunch (12:00–13:00) and a small bump in the early evening. Saturday and Sunday rows are darker across the whole day. Late evening is quiet everywhere.</p></div>
+<h3 id="s13-7">13.7 Weekends and December</h3>
+<div class="md"><p>Now we measure the "when" effects with numbers. We first total revenue across stores per day, then average by weekday and by month.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">chain</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;date&quot;</span><span class="p">)[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">by_weekday</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">day_name</span><span class="p">())</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">DAYS</span><span class="p">)</span>
+
+<span class="n">weekend_avg</span> <span class="o">=</span> <span class="n">by_weekday</span><span class="p">[[</span><span class="s2">&quot;Saturday&quot;</span><span class="p">,</span> <span class="s2">&quot;Sunday&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">weekday_avg</span> <span class="o">=</span> <span class="n">by_weekday</span><span class="p">[</span><span class="n">DAYS</span><span class="p">[:</span><span class="mi">5</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">weekend_lift</span> <span class="o">=</span> <span class="n">weekend_avg</span> <span class="o">/</span> <span class="n">weekday_avg</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">by_weekday</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;weekend days earn </span><span class="si">{</span><span class="n">weekend_lift</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> more than weekdays on average&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">date
+Monday       24109.0
+Tuesday      23216.0
+Wednesday    22474.0
+Thursday     23842.0
+Friday       26725.0
+Saturday     32466.0
+Sunday       30870.0
+Name: revenue, dtype: float64
+weekend days earn 32% more than weekdays on average</pre></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">by_month</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">month</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">dec_lift</span> <span class="o">=</span> <span class="n">by_month</span><span class="p">[</span><span class="mi">12</span><span class="p">]</span> <span class="o">/</span> <span class="n">by_month</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">by_month</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by_month</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Month&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Avg daily revenue (thousand rupees)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Average daily revenue by month (all stores)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;December vs the average of other months: </span><span class="si">{</span><span class="n">dec_lift</span><span class="si">:</span><span class="s2">+.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_04.png" alt="Figure produced by the cell above" loading="lazy"></figure><pre class="out-text">December vs the average of other months: +19%</pre></div></div>
+<div class="md"><p>December is the best month by a clear margin. There is also a dip from June to September. That is the monsoon, which hints at the next question.</p></div>
+<h3 id="s13-8">13.8 Weather: does rain hurt sales?</h3>
+<div class="md"><p>This is a claim we can <strong>test</strong> (<a class="xref" href="/python-libraries/12-scipy-essentials/">Chapter 12</a>). We call a day "rainy" when more than 10 mm of rain fell in that store's city. A box plot shows the two groups for each store (<a class="xref" href="/python-libraries/11-statistical-plots-with-seaborn/">Chapter 11</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">&quot;rain_mm&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">10</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">daily</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">&quot;rainy&quot;</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Store&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Daily revenue (rupees)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Daily revenue on rainy (&gt;10 mm) vs other days&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><pre class="out-text">rainy
+False    1225
+True      239
+Name: count, dtype: int64</pre><figure class="out-img"><img src="/img/libs/c13_05.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The rainy boxes sit lower in every store. To check this is not just luck, we run a Welch t-test (see <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-4">12.4</a>) <strong>separately for each store</strong>. Testing per store matters: S3 is much bigger than S2, so pooling all stores would mix store size with the rain effect.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">store</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">daily</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">):</span>
+    <span class="n">wet</span><span class="p">,</span> <span class="n">dry</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">g</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">],</span> <span class="n">g</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">g</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;store&quot;</span><span class="p">:</span> <span class="n">store</span><span class="p">,</span> <span class="s2">&quot;rainy_days&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">wet</span><span class="p">),</span> <span class="s2">&quot;dry_mean&quot;</span><span class="p">:</span> <span class="n">dry</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                 <span class="s2">&quot;rainy_mean&quot;</span><span class="p">:</span> <span class="n">wet</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">&quot;change&quot;</span><span class="p">:</span> <span class="n">wet</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">dry</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                 <span class="s2">&quot;p_value&quot;</span><span class="p">:</span> <span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="p">})</span>
+<span class="n">rain_test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="n">rain_test</span><span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s2">&quot;dry_mean&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;rainy_mean&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;change&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">})</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store</th>
+      <th>rainy_days</th>
+      <th>dry_mean</th>
+      <th>rainy_mean</th>
+      <th>change</th>
+      <th>p_value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>61</td>
+      <td>7108.0</td>
+      <td>5776.0</td>
+      <td>-0.187</td>
+      <td>4.451026e-08</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S2</td>
+      <td>61</td>
+      <td>4359.0</td>
+      <td>3588.0</td>
+      <td>-0.177</td>
+      <td>4.414432e-05</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S3</td>
+      <td>64</td>
+      <td>9860.0</td>
+      <td>8048.0</td>
+      <td>-0.184</td>
+      <td>4.377722e-08</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S4</td>
+      <td>53</td>
+      <td>5701.0</td>
+      <td>4796.0</td>
+      <td>-0.159</td>
+      <td>1.727221e-05</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>In every store, rainy days bring in noticeably less, and every p-value is far below 0.05. </p>
+<p>There is a trap here, though. Almost all rainy days fall in the monsoon, and the monsoon months might be slow for other reasons (holidays, for example). If so, we would be blaming rain for a seasonal dip. A fairer test compares rainy and dry days <strong>within</strong> the monsoon months only.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">monsoon</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+<span class="n">wet</span><span class="p">,</span> <span class="n">dry</span> <span class="o">=</span> <span class="n">monsoon</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">monsoon</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">],</span> <span class="n">monsoon</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">monsoon</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;monsoon only: rainy mean </span><span class="si">{</span><span class="n">wet</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, dry mean </span><span class="si">{</span><span class="n">dry</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">monsoon only: rainy mean 5606, dry mean 6562, p = 4.8e-05</pre></div></div>
+<div class="md"><p>Even inside the monsoon, heavy-rain days earn less and the difference is still very unlikely to be luck. So the staff were right: rain itself cuts sales, not just the season. (This check still pools stores; exercise 1 asks you to make it fairer.)</p></div>
+<h3 id="s13-9">13.9 Weather: does heat sell Cold Brew?</h3>
+<div class="md"><p>Instead of a raw count, we use Cold Brew cups <strong>per order</strong>, so busy days do not look like "Cold Brew days" just because they are busy. Grouping temperature into bands with <code>pd.cut</code> (<a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/">Chapter 7</a>) makes the pattern easy to read.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;cb_per_order&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">daily</span><span class="p">[</span><span class="s2">&quot;n_orders&quot;</span><span class="p">]</span>
+<span class="n">daily</span><span class="p">[</span><span class="s2">&quot;temp_band&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">36</span><span class="p">],</span>
+                            <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;&lt;23&quot;</span><span class="p">,</span> <span class="s2">&quot;23-26&quot;</span><span class="p">,</span> <span class="s2">&quot;26-29&quot;</span><span class="p">,</span> <span class="s2">&quot;29-32&quot;</span><span class="p">,</span> <span class="s2">&quot;32+&quot;</span><span class="p">])</span>
+<span class="n">by_band</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;temp_band&quot;</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">&quot;cb_per_order&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">by_band</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">            mean  size
+temp_band             
+&lt;23        0.145   317
+23-26      0.138   401
+26-29      0.143   436
+29-32      0.343   259
+32+        0.338    51</pre></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">by_band</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">by_band</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Daily temperature (°C)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Cold Brew cups per order&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Cold Brew demand by temperature&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">rho</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">spearmanr</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">daily</span><span class="p">[</span><span class="s2">&quot;cb_per_order&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Spearman rho = </span><span class="si">{</span><span class="n">rho</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_06.png" alt="Figure produced by the cell above" loading="lazy"></figure><pre class="out-text">Spearman rho = 0.41, p = 8.5e-60</pre></div></div>
+<div class="md"><p>Cold Brew per order is flat up to about 29 °C and then jumps sharply: above that it more than doubles. The rank correlation (see <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-6">12.6</a>) is positive with a tiny p-value. Practical meaning: stock up on Cold Brew when the forecast is above about 29 °C, which mostly matters in Mumbai and Pune; Bengaluru rarely gets that hot.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">((</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">29</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;city&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">city
+Bengaluru    0.07
+Mumbai       0.37
+Pune         0.20
+Name: temp_c, dtype: float64</pre></div></div>
+<h3 id="s13-10">13.10 Customers: members, walk-ins and tiers</h3>
+<h4 id="s13-10-1">13.10.1 Members vs walk-ins</h4>
+<div class="md"><p>We compare <strong>orders</strong>, not order lines. So first we total each order, then compare the two groups.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">per_order</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span>
+                                           <span class="n">items</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;qty&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span>
+                                           <span class="n">member</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;is_member&quot;</span><span class="p">,</span> <span class="s2">&quot;first&quot;</span><span class="p">))</span>
+<span class="n">members</span> <span class="o">=</span> <span class="n">per_order</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;member&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">orders</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">),</span>
+                                          <span class="n">avg_value</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">),</span>
+                                          <span class="n">avg_items</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;items&quot;</span><span class="p">,</span> <span class="s2">&quot;mean&quot;</span><span class="p">))</span>
+<span class="n">members</span><span class="p">[</span><span class="s2">&quot;share_of_orders&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">members</span><span class="p">[</span><span class="s2">&quot;orders&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">members</span><span class="p">[</span><span class="s2">&quot;orders&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">members</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>orders</th>
+      <th>avg_value</th>
+      <th>avg_items</th>
+      <th>share_of_orders</th>
+    </tr>
+    <tr>
+      <th>member</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>False</th>
+      <td>16050</td>
+      <td>271.75</td>
+      <td>1.88</td>
+      <td>0.45</td>
+    </tr>
+    <tr>
+      <th>True</th>
+      <td>19439</td>
+      <td>269.47</td>
+      <td>1.87</td>
+      <td>0.55</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Loyalty-card holders place a little over half of all orders, but their average order value is almost the same as a walk-in's. The card brings people in; it does not make them spend more per visit.</p></div>
+<h4 id="s13-10-2">13.10.2 Tiers</h4>
+<div class="md"><p>Do Gold customers spend more over the year? We total revenue per customer and attach the tier. Starting from the customer table with a left join keeps customers who never ordered (they would count as 0).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">per_customer</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;customer_id&quot;</span><span class="p">])</span>
+                <span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;customer_id&quot;</span><span class="p">)</span>
+                <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span> <span class="n">n_orders</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;nunique&quot;</span><span class="p">)))</span>
+<span class="n">cust</span> <span class="o">=</span> <span class="n">customers</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">per_customer</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;customer_id&quot;</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">({</span><span class="s2">&quot;revenue&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;n_orders&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+<span class="n">by_tier</span> <span class="o">=</span> <span class="n">cust</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;tier&quot;</span><span class="p">)[[</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="s2">&quot;n_orders&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">&quot;Bronze&quot;</span><span class="p">,</span> <span class="s2">&quot;Silver&quot;</span><span class="p">,</span> <span class="s2">&quot;Gold&quot;</span><span class="p">])</span>
+<span class="n">by_tier</span><span class="p">[</span><span class="s2">&quot;customers&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">cust</span><span class="p">[</span><span class="s2">&quot;tier&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+<span class="n">by_tier</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>revenue</th>
+      <th>n_orders</th>
+      <th>customers</th>
+    </tr>
+    <tr>
+      <th>tier</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Bronze</th>
+      <td>8679.1</td>
+      <td>32.2</td>
+      <td>372</td>
+    </tr>
+    <tr>
+      <th>Silver</th>
+      <td>8812.7</td>
+      <td>33.0</td>
+      <td>165</td>
+    </tr>
+    <tr>
+      <th>Gold</th>
+      <td>8819.2</td>
+      <td>32.0</td>
+      <td>63</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">cust</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">&quot;tier&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Bronze&quot;</span><span class="p">,</span> <span class="s2">&quot;Silver&quot;</span><span class="p">,</span> <span class="s2">&quot;Gold&quot;</span><span class="p">],</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Tier&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Revenue per customer in 2024 (rupees)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Average yearly spend by tier (bars show 95% CI)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_07.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The three bars are about the same height and their confidence intervals overlap heavily. In this data the tier label does <strong>not</strong> go with higher spending. That is a finding worth reporting: either the tiers are assigned on something other than spending, or the scheme needs a rethink.</p></div>
+<h3 id="s13-11">13.11 Findings and next steps</h3>
+<div class="md"><p>A good analysis ends with a short summary that a busy reader can act on. We build it from the variables computed above, so the numbers can never drift away from the analysis.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">13 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">top</span> <span class="o">=</span> <span class="n">by_store</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;revenue&quot;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">findings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">&quot;Biggest store&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">top</span><span class="p">[</span><span class="s1">&#39;store_id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">top</span><span class="p">[</span><span class="s1">&#39;city&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">top</span><span class="p">[</span><span class="s1">&#39;share&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of revenue; revenue per seat is similar everywhere&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Top item&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">by_item</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">, followed by </span><span class="si">{</span><span class="n">by_item</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Peak hours&quot;</span><span class="p">,</span> <span class="s2">&quot;morning rush 8:00-10:00, smaller lunch peak 12:00-13:00&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Weekend effect&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;weekend days earn about </span><span class="si">{</span><span class="n">weekend_lift</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> more than weekdays&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;December effect&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;about </span><span class="si">{</span><span class="n">dec_lift</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> above the average of other months&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Rain (&gt;10 mm)&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;daily revenue </span><span class="si">{</span><span class="n">rain_test</span><span class="p">[</span><span class="s1">&#39;change&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">rain_test</span><span class="p">[</span><span class="s1">&#39;change&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> per store; significant, also within the monsoon&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Heat and Cold Brew&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;Cold Brew per order jumps above ~29 °C (Spearman rho = </span><span class="si">{</span><span class="n">rho</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Members vs walk-ins&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;members place </span><span class="si">{</span><span class="n">members</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;share_of_orders&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of orders; same order value as walk-ins&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Tiers&quot;</span><span class="p">,</span> <span class="s2">&quot;no clear spending difference between Bronze, Silver and Gold&quot;</span><span class="p">),</span>
+<span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Question&quot;</span><span class="p">,</span> <span class="s2">&quot;Finding&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">findings</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">           Question                                                                    Finding
+      Biggest store        S3 (Mumbai), 36% of revenue; revenue per seat is similar everywhere
+           Top item                                              Latte, followed by Cappuccino
+         Peak hours                    morning rush 8:00-10:00, smaller lunch peak 12:00-13:00
+     Weekend effect                             weekend days earn about 32% more than weekdays
+    December effect                                about 19% above the average of other months
+      Rain (&gt;10 mm) daily revenue -19% to -16% per store; significant, also within the monsoon
+ Heat and Cold Brew               Cold Brew per order jumps above ~29 °C (Spearman rho = 0.41)
+Members vs walk-ins                  members place 55% of orders; same order value as walk-ins
+              Tiers               no clear spending difference between Bronze, Silver and Gold</pre></div></div>
+<h4 id="s13-11-1">13.11.1 Next steps: forecasting daily revenue</h4>
+<div class="md"><p>The owners' next request will be: "how much will each store sell tomorrow?" You now know what drives daily revenue: the store, the day of the week, the month, heavy rain and (for Cold Brew) temperature. These are exactly the <strong>features</strong> a forecasting model needs.</p>
+<p>In the <strong>Machine learning</strong> stage you will turn the <code>daily</code> table into a training set (one row per store-day, revenue as the target), split it by date so the model is tested on days it has not seen, and fit models from simple linear regression up to gradient boosting. The analysis in this chapter is the baseline those models have to beat.</p></div>
+<h3 id="s13-12">13.12 Lessons learned</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counting rows as orders</td>
+<td>Rows are order <strong>lines</strong>, so order counts are inflated</td>
+<td>Use <code>order_id</code> with <code>nunique</code>, or total per order first</td>
+</tr>
+<tr>
+<td>Comparing totals across stores of different size</td>
+<td>The biggest store always "wins"</td>
+<td>Also look at a fair rate: per seat, per day, per order</td>
+</tr>
+<tr>
+<td>Merging without checks</td>
+<td>Duplicate keys silently multiply rows</td>
+<td>Use <code>validate=</code> and <code>assert len(...)</code> after the merge</td>
+</tr>
+<tr>
+<td>Ignoring a confounder (season) when testing rain</td>
+<td>You may blame rain for a seasonal dip</td>
+<td>Compare like with like, for example within the monsoon only</td>
+</tr>
+<tr>
+<td>Averaging weekdays by summing</td>
+<td>Days that occur 53 times look bigger</td>
+<td>Divide by the number of such days, or average daily totals</td>
+</tr>
+<tr>
+<td>Reporting only p-values</td>
+<td>Readers cannot tell if the effect matters</td>
+<td>Report the size of the effect (rupees, %) next to the p-value</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s13-13">13.13 Extension exercises</h3>
+<div class="md"><p><strong>1.</strong> The monsoon rain test in <a class="xref" href="/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/#s13-8">13.8</a> pooled all stores. Make it fairer: for each store, compute rainy and dry mean revenue <strong>within June–September only</strong>, and run a Welch t-test per store. Is the rain effect still there in every store?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">store</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">daily</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;store_id&quot;</span><span class="p">):</span>
+    <span class="n">wet</span><span class="p">,</span> <span class="n">dry</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">g</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">],</span> <span class="n">g</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">g</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;store&quot;</span><span class="p">:</span> <span class="n">store</span><span class="p">,</span> <span class="s2">&quot;rainy_days&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">wet</span><span class="p">),</span> <span class="s2">&quot;dry_days&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dry</span><span class="p">),</span>
+                 <span class="s2">&quot;change&quot;</span><span class="p">:</span> <span class="n">wet</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">dry</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                 <span class="s2">&quot;p_value&quot;</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">dry</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span><span class="p">})</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s2">&quot;change&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;p_value&quot;</span><span class="p">:</span> <span class="mi">4</span><span class="p">})</span>
+</code></pre><div class="outs"><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store</th>
+      <th>rainy_days</th>
+      <th>dry_days</th>
+      <th>change</th>
+      <th>p_value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>59</td>
+      <td>63</td>
+      <td>-0.172</td>
+      <td>0.0001</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S2</td>
+      <td>59</td>
+      <td>63</td>
+      <td>-0.138</td>
+      <td>0.0214</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S3</td>
+      <td>62</td>
+      <td>60</td>
+      <td>-0.180</td>
+      <td>0.0001</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>S4</td>
+      <td>53</td>
+      <td>69</td>
+      <td>-0.134</td>
+      <td>0.0050</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>The effect has the same direction in every store. With fewer days per test the p-values are larger than before, which is exactly what you should expect when you cut the sample.</p>
+<p><strong>2.</strong> Which item has the biggest weekend boost? For each item, compute average units sold per weekend day and per weekday, and the ratio between them. Show the result as a sorted horizontal bar chart.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">13 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;is_weekend&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_of_week</span> <span class="o">&gt;=</span> <span class="mi">5</span>
+<span class="n">units</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;item&quot;</span><span class="p">,</span> <span class="s2">&quot;is_weekend&quot;</span><span class="p">])[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>
+<span class="n">days_per_group</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;is_weekend&quot;</span><span class="p">)[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+<span class="n">ratio</span> <span class="o">=</span> <span class="p">(</span><span class="n">units</span> <span class="o">/</span> <span class="n">days_per_group</span><span class="p">)[</span><span class="kc">True</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">units</span> <span class="o">/</span> <span class="n">days_per_group</span><span class="p">)[</span><span class="kc">False</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ratio</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Weekend units per day / weekday units per day&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Item&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Weekend boost by item&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ratio</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">())</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c13_08.png" alt="Figure produced by the cell above" loading="lazy"></figure><pre class="out-text">item
+Green Tea      1.20
+Muffin         1.20
+Espresso       1.25
+Latte          1.30
+Croissant      1.34
+Masala Chai    1.34
+Cappuccino     1.34
+Cold Brew      1.35
+Sandwich       1.35
+Cookie         1.40
+dtype: float64</pre></div></div>
+<div class="md"><p>Every item sells more at weekends, and the boosts are of similar size (roughly 1.2 to 1.4 times). Busier weekends come mainly from more customers, not from a very different menu mix.</p>
+<p><strong>3.</strong> Do loyalty members prefer different payment methods from walk-ins? Build a contingency table of <code>is_member</code> vs <code>payment</code> at the <strong>order</strong> level and run a chi-square test (see <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-5">12.5</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">pay</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">member</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;is_member&quot;</span><span class="p">,</span> <span class="s2">&quot;first&quot;</span><span class="p">),</span> <span class="n">payment</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;payment&quot;</span><span class="p">,</span> <span class="s2">&quot;first&quot;</span><span class="p">))</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">pay</span><span class="p">[</span><span class="s2">&quot;member&quot;</span><span class="p">],</span> <span class="n">pay</span><span class="p">[</span><span class="s2">&quot;payment&quot;</span><span class="p">])</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2_contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;p-value = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">table</span> <span class="o">/</span> <span class="n">res</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">payment  Card  Cash    UPI
+member                    
+False    3886  2472   9692
+True     4810  2960  11669
+p-value = 0.502
+payment   Card   Cash    UPI
+member                      
+False    0.988  1.006  1.003
+True     1.010  0.995  0.997</pre></div></div>
+<div class="md"><p>Look at the observed/expected ratios as well as the p-value: values close to 1.0 mean members and walk-ins pay in much the same way.</p></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

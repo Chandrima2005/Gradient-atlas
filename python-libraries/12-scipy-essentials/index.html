@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>SciPy essentials – Python Libraries for Data Science Chapter 12 | Gradient Atlas</title>
+<meta name="description" content="NumPy gives you fast arrays and pandas gives you labelled tables. &lt;strong&gt;SciPy&lt;/strong&gt; sits on top of NumPy and adds ready-made scientific tools:…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/12-scipy-essentials/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="SciPy essentials – Python Libraries for Data Science Chapter 12 | Gradient Atlas">
+<meta property="og:description" content="NumPy gives you fast arrays and pandas gives you labelled tables. &lt;strong&gt;SciPy&lt;/strong&gt; sits on top of NumPy and adds ready-made scientific tools:…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/12-scipy-essentials/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "SciPy essentials", "headline": "SciPy essentials", "description": "NumPy gives you fast arrays and pandas gives you labelled tables. <strong>SciPy</strong> sits on top of NumPy and adds ready-made scientific tools:…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/12-scipy-essentials/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT27M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "SciPy essentials", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/12-scipy-essentials/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 12</p>
+<h1>SciPy essentials</h1>
+<p class="lead">NumPy gives you fast arrays and pandas gives you labelled tables. &lt;strong&gt;SciPy&lt;/strong&gt; sits on top of NumPy and adds ready-made scientific tools: probability distributions, statistical tests, optimisers, interpolation and integration. Instead of coding a t-test or a curve fit by hand, you call one tested function.</p>
+<article class="body"><div class="md"><p>By the end of this chapter you will be able to work with common probability distributions, put a confidence interval around a mean, run and read three classic hypothesis tests on the Brew &amp; Byte data, find the best price on a demand curve, and fill gaps between measurements. It builds on NumPy (<a class="xref" href="/python-libraries/01-numpy-arrays/">Chapters 1–4</a>), grouping and merging (<a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>) and plotting (<a class="xref" href="/python-libraries/10-plotting-with-matplotlib/">Chapter 10</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span><span class="p">,</span> <span class="n">optimize</span><span class="p">,</span> <span class="n">interpolate</span><span class="p">,</span> <span class="n">integrate</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;SciPy version:&quot;</span><span class="p">,</span> <span class="n">scipy</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">SciPy version: 1.18.1</pre></div></div>
+<div class="md"><p>We will reuse one table many times: revenue per store per day, joined with that day's weather. You saw how to build tables like this in <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a> (grouping and merging) and <a class="xref" href="/python-libraries/09-dates-and-time-series-in-pandas/">Chapter 9</a> (dates).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">14 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">orders</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">])</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/stores.csv&quot;</span><span class="p">)</span>
+<span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">])</span>
+
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;line_total&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;unit_price&quot;</span><span class="p">]</span>
+<span class="n">orders</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;timestamp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+
+<span class="n">daily</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">])</span>
+         <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">revenue</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;line_total&quot;</span><span class="p">,</span> <span class="s2">&quot;sum&quot;</span><span class="p">),</span> <span class="n">n_orders</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;order_id&quot;</span><span class="p">,</span> <span class="s2">&quot;nunique&quot;</span><span class="p">))</span>
+         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+         <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">stores</span><span class="p">[[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s2">&quot;store_id&quot;</span><span class="p">)</span>
+         <span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">weather</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="s2">&quot;city&quot;</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">daily</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(1464, 7)</pre><div class="tbl"><table>
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>store_id</th>
+      <th>date</th>
+      <th>revenue</th>
+      <th>n_orders</th>
+      <th>city</th>
+      <th>temp_c</th>
+      <th>rain_mm</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>S1</td>
+      <td>2024-01-01</td>
+      <td>6650</td>
+      <td>22</td>
+      <td>Pune</td>
+      <td>23.4</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>S1</td>
+      <td>2024-01-02</td>
+      <td>6040</td>
+      <td>18</td>
+      <td>Pune</td>
+      <td>19.7</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>S1</td>
+      <td>2024-01-03</td>
+      <td>5940</td>
+      <td>25</td>
+      <td>Pune</td>
+      <td>23.7</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table></div></div></div>
+<div class="md"><p>Each row is one store on one day: 4 stores x 366 days (2024 is a leap year).</p></div>
+<h3 id="s12-1">12.1 What SciPy adds on top of NumPy</h3>
+<div class="md"><p>NumPy can compute a mean or a standard deviation, but it does not know what a "normal distribution" is or how to test whether two groups differ. SciPy is organised into submodules, each a toolbox for one job. You import the submodule you need.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Submodule</th>
+<th>What it does</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scipy.stats</code></td>
+<td>distributions, summary statistics, hypothesis tests, correlation</td>
+<td>12.2–12.6</td>
+</tr>
+<tr>
+<td><code>scipy.optimize</code></td>
+<td>find the minimum of a function, fit curves to data</td>
+<td>12.7</td>
+</tr>
+<tr>
+<td><code>scipy.interpolate</code></td>
+<td>estimate values between known points</td>
+<td>12.8</td>
+</tr>
+<tr>
+<td><code>scipy.integrate</code></td>
+<td>area under a curve</td>
+<td>12.8</td>
+</tr>
+<tr>
+<td><code>scipy.linalg</code>, <code>scipy.signal</code>, <code>scipy.sparse</code></td>
+<td>advanced linear algebra, signal processing, sparse matrices</td>
+<td>not covered here</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everything in SciPy accepts NumPy arrays and pandas Series, and returns NumPy arrays or small result objects. So what you learned in <a class="xref" href="/python-libraries/01-numpy-arrays/">Chapters 1–9</a> carries over directly.</p></div>
+<h3 id="s12-2">12.2 Probability distributions</h3>
+<div class="md"><p>A <strong>distribution</strong> describes how likely each value is. <code>scipy.stats</code> has more than a hundred of them, and they all share the same methods, so learning one teaches you all:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pdf(x)</code> / <code>pmf(k)</code></td>
+<td>how likely is this exact value? (pdf for continuous values, pmf for counts)</td>
+</tr>
+<tr>
+<td><code>cdf(x)</code></td>
+<td>what is the chance of getting a value <strong>up to</strong> x?</td>
+</tr>
+<tr>
+<td><code>ppf(q)</code></td>
+<td>the reverse of <code>cdf</code>: which value has a fraction q below it?</td>
+</tr>
+<tr>
+<td><code>rvs(size=...)</code></td>
+<td>draw random samples</td>
+</tr>
+</tbody>
+</table></div></div>
+<h4 id="s12-2-1">12.2.1 Normal: bill amounts</h4>
+<div class="md"><p>Suppose order values at a store are roughly normal with mean 270 and standard deviation 60 (rupees). You create a "frozen" distribution once and then ask it questions.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">bill</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mi">270</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>   <span class="c1"># loc = mean, scale = standard deviation</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(bill &lt;= 300)  = </span><span class="si">{</span><span class="n">bill</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(bill &gt; 400)   = </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">bill</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># or bill.sf(400)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;90th percentile = </span><span class="si">{</span><span class="n">bill</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.90</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;5 random bills:&quot;</span><span class="p">,</span> <span class="n">bill</span><span class="o">.</span><span class="n">rvs</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">P(bill &lt;= 300)  = 0.691
+P(bill &gt; 400)   = 0.015
+90th percentile = 347
+5 random bills: [288. 208. 315. 326. 153.]</pre></div></div>
+<div class="md"><p>About 69% of bills are 300 or less, very few exceed 400, and 90% of bills are below about 347. Note <code>random_state=rng</code>: SciPy accepts the NumPy generator from the setup cell, so the samples are reproducible.</p></div>
+<h4 id="s12-2-2">12.2.2 Binomial: how many customers use a loyalty card?</h4>
+<div class="md"><p>The <strong>binomial</strong> distribution counts successes in a fixed number of yes/no trials. In our data about 55% of orders come from loyalty-card customers. Out of the next 10 orders, how many will be loyalty orders?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">12 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cards</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.55</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(exactly 5) = </span><span class="si">{</span><span class="n">cards</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(at most 3) = </span><span class="si">{</span><span class="n">cards</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">cards</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="n">k</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Loyalty orders out of 10&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Probability&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Binomial(n=10, p=0.55)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><pre class="out-text">P(exactly 5) = 0.234
+P(at most 3) = 0.102</pre><figure class="out-img"><img src="/img/libs/c12_01.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The most likely outcomes are 5 and 6, and seeing 3 or fewer is fairly rare (about a 10% chance).</p></div>
+<h4 id="s12-2-3">12.2.3 Poisson: orders per day</h4>
+<div class="md"><p>The <strong>Poisson</strong> distribution models counts of independent events in a fixed time, like orders arriving at a shop. It has a single parameter, the average rate. Let's compare it with the real daily order counts at store S2.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">s2</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S2&quot;</span><span class="p">,</span> <span class="s2">&quot;n_orders&quot;</span><span class="p">]</span>
+<span class="n">lam</span> <span class="o">=</span> <span class="n">s2</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="n">lam</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;average orders per day at S2: </span><span class="si">{</span><span class="n">lam</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;model says P(fewer than 10 orders) = </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;real share of days with fewer than 10: </span><span class="si">{</span><span class="p">(</span><span class="n">s2</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">average orders per day at S2: 15.7
+model says P(fewer than 10 orders) = 0.0511
+real share of days with fewer than 10: 0.0874</pre></div></div>
+<div class="md"><p>The model and the data broadly agree, but the real data has more quiet days than a plain Poisson predicts, because rain and weekdays change the rate from day to day. A model is a simplification; always compare it with the data.</p></div>
+<h3 id="s12-3">12.3 Describing a sample and a confidence interval</h3>
+<div class="md"><p><code>stats.describe</code> gives the main summary numbers in one call. <strong>Skewness</strong> measures lopsidedness (0 means symmetric) and <strong>kurtosis</strong> measures how heavy the tails are (0 means "like a normal distribution" in SciPy's default).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">s1_rev</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S1&quot;</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">s1_rev</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">DescribeResult(nobs=np.int64(366), minmax=(np.int64(2590), np.int64(13590)), mean=np.float64(6885.792349726776), variance=np.float64(3493456.21977693), skewness=np.float64(0.5628162516519111), kurtosis=np.float64(0.48725635324055583))</pre></div></div>
+<div class="md"><p>The sample mean is our best single guess for the "true" average daily revenue at S1, but it would wobble if we had observed a different year. A <strong>confidence interval</strong> puts a range around it. The recipe for a mean uses the t distribution and the <strong>standard error</strong> (<code>stats.sem</code>, the standard deviation divided by the square root of n).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">mean</span> <span class="o">=</span> <span class="n">s1_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">sem</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">sem</span><span class="p">(</span><span class="n">s1_rev</span><span class="p">)</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">s1_rev</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">sem</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;mean daily revenue at S1: </span><span class="si">{</span><span class="n">mean</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, 95% CI: </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">mean daily revenue at S1: 6886, 95% CI: 6694 to 7078</pre></div></div>
+<div class="md"><p>How to read it: if we repeated the whole year many times and built an interval each time, about 95% of those intervals would contain the true mean. It is <strong>not</strong> a range that holds 95% of individual days; single days vary much more (look at <code>minmax</code> above).</p>
+<p>Let's check that claim with a quick simulation. We draw many small samples from a known normal distribution and count how often the interval catches the true mean.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">true_mean</span><span class="p">,</span> <span class="n">hits</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2000</span><span class="p">):</span>
+    <span class="n">sample</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">true_mean</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">sample</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">stats</span><span class="o">.</span><span class="n">sem</span><span class="p">(</span><span class="n">sample</span><span class="p">))</span>
+    <span class="n">hits</span> <span class="o">+=</span> <span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">true_mean</span> <span class="o">&lt;=</span> <span class="n">hi</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;intervals containing the true mean: </span><span class="si">{</span><span class="n">hits</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2000</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">intervals containing the true mean: 95.4%</pre></div></div>
+<div class="md"><p>Very close to 95%, as promised.</p></div>
+<h3 id="s12-4">12.4 Hypothesis tests and the p-value</h3>
+<div class="md"><p>A <strong>hypothesis test</strong> asks: "could the pattern I see be just luck?" You start with a boring assumption, the <strong>null hypothesis</strong> (for example "rain makes no difference to revenue"). Then you ask how surprising your data would be if that assumption were true. That surprise level is the <strong>p-value</strong>: the probability of seeing a difference at least this big <strong>if the null hypothesis were true</strong>.</p>
+<p>A small p-value (people often use 0.05 as the cut-off) means the data would be unusual under the boring assumption, so you have evidence against it.</p></div>
+<h4 id="s12-4-1">12.4.1 The idea, by shuffling</h4>
+<div class="md"><p>At store S1, are heavy-rain days (more than 10 mm) different from the rest? First, the observed difference:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">s1</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S1&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">s1</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">s1</span><span class="p">[</span><span class="s2">&quot;rain_mm&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">10</span>
+
+<span class="n">rainy_rev</span> <span class="o">=</span> <span class="n">s1</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s1</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">dry_rev</span> <span class="o">=</span> <span class="n">s1</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">s1</span><span class="p">[</span><span class="s2">&quot;rainy&quot;</span><span class="p">],</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">observed</span> <span class="o">=</span> <span class="n">rainy_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">dry_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rainy_rev</span><span class="p">)</span><span class="si">}</span><span class="s2"> rainy days, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dry_rev</span><span class="p">)</span><span class="si">}</span><span class="s2"> other days&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;rainy minus dry: </span><span class="si">{</span><span class="n">observed</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> rupees per day&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">61 rainy days, 305 other days
+rainy minus dry: -1332 rupees per day</pre></div></div>
+<div class="md"><p>If rain truly did not matter, the "rainy" labels would be arbitrary. So we shuffle the labels many times and see how often a random split produces a gap as big as the real one. This is a <strong>permutation test</strong>, and it is the p-value idea in pure NumPy.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">all_rev</span> <span class="o">=</span> <span class="n">s1</span><span class="p">[</span><span class="s2">&quot;revenue&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">n_rainy</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rainy_rev</span><span class="p">)</span>
+<span class="n">gaps</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5000</span><span class="p">):</span>
+    <span class="n">shuffled</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">all_rev</span><span class="p">)</span>
+    <span class="n">gaps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shuffled</span><span class="p">[:</span><span class="n">n_rainy</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">shuffled</span><span class="p">[</span><span class="n">n_rainy</span><span class="p">:]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span>
+
+<span class="n">p_perm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">observed</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;shuffles with a gap at least as big: </span><span class="si">{</span><span class="n">p_perm</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">shuffles with a gap at least as big: 0.0000</pre></div></div>
+<div class="md"><p>Not one shuffle (or almost none) came close to the real gap: luck alone hardly ever produces it.</p></div>
+<h4 id="s12-4-2">12.4.2 The same question with `ttest_ind`</h4>
+<div class="md"><p>The <strong>t-test</strong> answers the same question with a formula instead of shuffling. <code>stats.ttest_ind</code> compares the means of two independent groups. Pass <code>equal_var=False</code> (Welch's t-test), which does not assume both groups have the same spread; it is the safer default.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">result</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">rainy_rev</span><span class="p">,</span> <span class="n">dry_rev</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;t = </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;rainy days earn </span><span class="si">{</span><span class="o">-</span><span class="n">observed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">dry_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> less than other days&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">t = -5.94, p-value = 4.45e-08
+rainy days earn 19% less than other days</pre></div></div>
+<div class="md"><p>The p-value is far below 0.05 and the t statistic is negative: heavy-rain days bring clearly less revenue at S1, close to a fifth less. The t statistic is the gap measured in standard errors; the further from 0, the stronger the evidence.</p></div>
+<h4 id="s12-4-3">12.4.3 What a p-value is not</h4>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Common reading</th>
+<th>Why it is wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"p = 0.03 means a 3% chance the null hypothesis is true"</td>
+<td>The p-value assumes the null is true; it is about the data, not about the hypothesis.</td>
+</tr>
+<tr>
+<td>"p &gt; 0.05 proves there is no effect"</td>
+<td>It only means you did not find enough evidence. The effect may be small or the sample too small.</td>
+</tr>
+<tr>
+<td>"A tiny p-value means a big effect"</td>
+<td>With lots of data, even a tiny, useless difference gets a tiny p-value. Always report the size of the effect too.</td>
+</tr>
+<tr>
+<td>"p &lt; 0.05 means the result is important"</td>
+<td>Statistical significance is not business importance. A 2-rupee difference can be "significant".</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s12-5">12.5 Chi-square test: are two categories related?</h3>
+<div class="md"><p>The t-test compares numbers. For two <strong>categorical</strong> columns, such as store and payment method, you count how often each combination happens (a contingency table, <code>pd.crosstab</code>, see <a class="xref" href="/python-libraries/08-grouping-joining-and-reshaping/">Chapter 8</a>) and use the <strong>chi-square test of independence</strong>. Its null hypothesis is "payment method does not depend on store".</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">],</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;payment&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">payment   Card  Cash    UPI
+store_id                   
+S1        3391  2092   8496
+S2        2189  1296   5140
+S3        4713  2921  11582
+S4        2881  1767   6735</pre></div></div>
+<div class="md"><p><code>chi2_contingency</code> works out what the counts would look like if the two columns were unrelated (the "expected" counts) and measures how far the real counts are from them.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2_contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;chi2 = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, dof = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">dof</span><span class="si">}</span><span class="s2">, p-value = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">table</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">table</span> <span class="o">/</span> <span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>   <span class="c1"># observed / expected, 1.0 = exactly as expected</span>
+</code></pre><div class="outs"><pre class="out-text">chi2 = 9.2, dof = 6, p-value = 0.163
+payment    Card   Cash    UPI
+store_id                     
+S1        0.980  0.986  1.012
+S2        1.025  0.990  0.992
+S3        0.990  1.001  1.004
+S4        1.022  1.023  0.985</pre></div></div>
+<div class="md"><p>The p-value is well above 0.05, and every observed count is within a few percent of its expected value. There is no evidence that customers at different stores prefer different payment methods; the share of UPI, card and cash looks the same everywhere. A "no evidence" result like this is useful too: one payment strategy can serve all four stores.</p></div>
+<h3 id="s12-6">12.6 Correlation: does heat sell Cold Brew?</h3>
+<div class="md"><p><strong>Correlation</strong> measures how strongly two numeric columns move together, on a scale from -1 (perfect opposite) through 0 (no straight-line link) to +1 (perfect together).</p>
+<ul>
+<li><code>stats.pearsonr</code> measures a <strong>straight-line</strong> relationship and is sensitive to outliers.</li>
+<li><code>stats.spearmanr</code> works on ranks, so it catches any relationship that keeps going up (or down), and it is robust to outliers.</li>
+</ul>
+<p>Both return the coefficient and a p-value for the null hypothesis "no correlation". Let's count Cold Brew cups per store per day and compare with temperature at the Mumbai store, S3.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cold</span> <span class="o">=</span> <span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;item&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;Cold Brew&quot;</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">])[</span><span class="s2">&quot;qty&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">())</span>
+<span class="n">daily</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">cold</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">,</span> <span class="s2">&quot;date&quot;</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">({</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span>
+
+<span class="n">s3</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S3&quot;</span><span class="p">]</span>
+<span class="n">r</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">pearsonr</span><span class="p">(</span><span class="n">s3</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">])</span>
+<span class="n">rho</span><span class="p">,</span> <span class="n">p_s</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">spearmanr</span><span class="p">(</span><span class="n">s3</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Pearson r = </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Spearman rho = </span><span class="si">{</span><span class="n">rho</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (p = </span><span class="si">{</span><span class="n">p_s</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">Pearson r = 0.55 (p = 4.2e-30)
+Spearman rho = 0.55 (p = 1.4e-30)</pre></div></div>
+<div class="md"><p>Both coefficients are clearly positive with tiny p-values: hotter days at S3 sell more Cold Brew. A scatter plot shows the shape of the relationship, which a single number cannot.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">s3</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Daily temperature (°C)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Cold Brew cups sold&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Store S3 (Mumbai): Cold Brew vs temperature&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c12_02.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The cloud is flat below about 29 °C and jumps up above it. That is a threshold, not a straight line, which is why it is worth looking at the plot and not only at r. And remember: correlation alone does not prove that heat <strong>causes</strong> the sales. Here it is plausible, but in general a third factor (season, a promotion) could drive both.</p></div>
+<h3 id="s12-7">12.7 Optimisation: the best price and fitting a curve</h3>
+<div class="md"><p><code>scipy.optimize</code> finds the input that makes a function as small as possible. To <strong>maximise</strong> something, minimise its negative.</p></div>
+<h4 id="s12-7-1">12.7.1 Fitting a demand curve with `curve_fit`</h4>
+<div class="md"><p>Imagine Brew &amp; Byte tried different Cold Brew prices in a test and recorded daily cups sold. Demand drops as price rises. A common model is <code>cups = a * exp(-b * price)</code>. <code>curve_fit</code> finds the <code>a</code> and <code>b</code> that best match the data.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">140</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">,</span> <span class="mi">260</span><span class="p">])</span>
+<span class="n">cups</span> <span class="o">=</span> <span class="mi">120</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.009</span> <span class="o">*</span> <span class="n">prices</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>   <span class="c1"># simulated test</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">demand</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">b</span> <span class="o">*</span> <span class="n">price</span><span class="p">)</span>
+
+<span class="p">(</span><span class="n">a_hat</span><span class="p">,</span> <span class="n">b_hat</span><span class="p">),</span> <span class="n">_</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">curve_fit</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">prices</span><span class="p">,</span> <span class="n">cups</span><span class="p">,</span> <span class="n">p0</span><span class="o">=</span><span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;fitted a = </span><span class="si">{</span><span class="n">a_hat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, b = </span><span class="si">{</span><span class="n">b_hat</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;cups observed:&quot;</span><span class="p">,</span> <span class="n">cups</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">fitted a = 116.1, b = 0.0088
+cups observed: [33.7 28.5 24.  18.7 16.  14.9 11.9]</pre></div></div>
+<div class="md"><p><code>p0</code> is a starting guess; curve fitting works by improving a guess step by step, so a sensible start helps. The fitted values land close to the true 120 and 0.009 we used to simulate the data.</p></div>
+<h4 id="s12-7-2">12.7.2 Finding the best price with `minimize_scalar`</h4>
+<div class="md"><p>Each cup costs about 60 rupees to make. Profit per day is <code>(price - 60) * cups(price)</code>. We want the price that maximises it, so we minimise minus the profit, searching between 100 and 400.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">def</span><span class="w"> </span><span class="nf">neg_profit</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+    <span class="k">return</span> <span class="o">-</span><span class="p">(</span><span class="n">price</span> <span class="o">-</span> <span class="mi">60</span><span class="p">)</span> <span class="o">*</span> <span class="n">demand</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">a_hat</span><span class="p">,</span> <span class="n">b_hat</span><span class="p">)</span>
+
+<span class="n">best</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">minimize_scalar</span><span class="p">(</span><span class="n">neg_profit</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;bounded&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;best price: </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">x</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> rupees, profit per day: </span><span class="si">{</span><span class="o">-</span><span class="n">best</span><span class="o">.</span><span class="n">fun</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;profit at the current 200: </span><span class="si">{</span><span class="o">-</span><span class="n">neg_profit</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">best price: 173 rupees, profit per day: 2845
+profit at the current 200: 2777</pre></div></div>
+<div class="md"><p>Let's draw the profit curve to see what the optimiser found.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="o">-</span><span class="n">neg_profit</span><span class="p">(</span><span class="n">grid</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;best = </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">x</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Cold Brew price (rupees)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Profit per day (rupees)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Profit curve from the fitted demand model&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c12_03.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The curve rises, peaks and falls: too cheap and each cup earns little, too expensive and nobody buys. For this model the peak is at 60 + 1/b, and the optimiser lands right on it. For functions of several inputs, use <code>optimize.minimize</code> instead, which works the same way with a starting point.</p></div>
+<h3 id="s12-8">12.8 Interpolation and integration (briefly)</h3>
+<h4 id="s12-8-1">12.8.1 Interpolation: filling in between measurements</h4>
+<div class="md"><p>A thermometer at S3 logs the temperature every three hours. What was it at 10:30? <strong>Interpolation</strong> estimates values between known points. Linear interpolation joins the dots with straight lines; a <strong>spline</strong> draws a smooth curve through them.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">hours</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">21</span><span class="p">])</span>
+<span class="n">temps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">28.5</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">,</span> <span class="mf">33.0</span><span class="p">,</span> <span class="mf">30.5</span><span class="p">,</span> <span class="mf">27.0</span><span class="p">])</span>
+
+<span class="n">linear</span> <span class="o">=</span> <span class="n">interpolate</span><span class="o">.</span><span class="n">interp1d</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">temps</span><span class="p">)</span>              <span class="c1"># straight lines</span>
+<span class="n">smooth</span> <span class="o">=</span> <span class="n">interpolate</span><span class="o">.</span><span class="n">make_interp_spline</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">temps</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># cubic spline</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;10:30 linear: </span><span class="si">{</span><span class="n">linear</span><span class="p">(</span><span class="mf">10.5</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C, spline: </span><span class="si">{</span><span class="n">smooth</span><span class="p">(</span><span class="mf">10.5</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> °C&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">10:30 linear: 30.25 °C, spline: 30.42 °C</pre></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">temps</span><span class="p">,</span> <span class="s2">&quot;o&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;measured&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">fine</span><span class="p">,</span> <span class="n">linear</span><span class="p">(</span><span class="n">fine</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">fine</span><span class="p">,</span> <span class="n">smooth</span><span class="p">(</span><span class="n">fine</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;cubic spline&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Hour of day&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Temperature (°C)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Interpolating between readings&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre><div class="outs"><figure class="out-img"><img src="/img/libs/c12_04.png" alt="Figure produced by the cell above" loading="lazy"></figure></div></div>
+<div class="md"><p>The spline is smoother and usually closer to reality for physical quantities. Both only work <strong>between</strong> the first and last points: guessing beyond them (extrapolation) is risky. For simple straight-line filling, <code>np.interp</code> does the same job as <code>interp1d</code>, and newer SciPy code tends to prefer <code>make_interp_spline</code>.</p></div>
+<h4 id="s12-8-2">12.8.2 Integration: area under a curve</h4>
+<div class="md"><p><code>integrate.quad</code> computes the area under a function between two limits. Two quick uses: the probability of landing within one standard deviation of a normal mean, and the expected number of customers from an arrival-rate curve.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">area</span><span class="p">,</span> <span class="n">err</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">quad</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(-1 &lt; Z &lt; 1) = </span><span class="si">{</span><span class="n">area</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">  (same as </span><span class="si">{</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">arrivals_per_hour</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>          <span class="c1"># a smooth morning peak at 9:00</span>
+    <span class="k">return</span> <span class="mi">5</span> <span class="o">+</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="mi">9</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">total</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">integrate</span><span class="o">.</span><span class="n">quad</span><span class="p">(</span><span class="n">arrivals_per_hour</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;expected customers from 7:00 to 12:00: </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">P(-1 &lt; Z &lt; 1) = 0.6827  (same as 0.6827)
+expected customers from 7:00 to 12:00: 74</pre></div></div>
+<div class="md"><p><code>quad</code> returns two numbers: the answer and an estimate of its error, which is tiny here. The first line confirms the familiar rule that about 68% of a normal distribution lies within one standard deviation of the mean.</p></div>
+<h3 id="s12-9">12.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading p = 0.03 as "3% chance the null is true"</td>
+<td>You overstate the evidence</td>
+<td>Say "data this extreme would be rare if there were no effect"</td>
+</tr>
+<tr>
+<td>Treating p &gt; 0.05 as proof of no effect</td>
+<td>You may miss a real but small effect</td>
+<td>Say "no evidence of a difference" and look at the effect size and sample size</td>
+</tr>
+<tr>
+<td>Using <code>ttest_ind</code> with the default <code>equal_var=True</code> on groups of different spread and size</td>
+<td>p-value can be misleading</td>
+<td>Use <code>equal_var=False</code> (Welch's t-test)</td>
+</tr>
+<tr>
+<td>Passing raw rows instead of a count table to <code>chi2_contingency</code></td>
+<td>Error or meaningless result</td>
+<td>Build the table with <code>pd.crosstab</code> first</td>
+</tr>
+<tr>
+<td>Trusting r without a plot</td>
+<td>A threshold, curve or outlier is hidden</td>
+<td>Always draw a scatter plot; try <code>spearmanr</code> too</td>
+</tr>
+<tr>
+<td>Using <code>minimize_scalar</code> to maximise</td>
+<td>You find the lowest point, not the highest</td>
+<td>Minimise the negative of your function</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s12-10">12.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal distribution</td>
+<td><code>d = stats.norm(loc=270, scale=60)</code></td>
+</tr>
+<tr>
+<td>Probability up to x / percentile</td>
+<td><code>d.cdf(x)</code>, <code>d.ppf(0.9)</code></td>
+</tr>
+<tr>
+<td>Exact-count probability</td>
+<td><code>stats.binom(n, p).pmf(k)</code>, <code>stats.poisson(mu).pmf(k)</code></td>
+</tr>
+<tr>
+<td>Random samples</td>
+<td><code>d.rvs(size=100, random_state=rng)</code></td>
+</tr>
+<tr>
+<td>Summary of a sample</td>
+<td><code>stats.describe(x)</code></td>
+</tr>
+<tr>
+<td>95% CI for a mean</td>
+<td><code>stats.t.interval(0.95, df=n-1, loc=x.mean(), scale=stats.sem(x))</code></td>
+</tr>
+<tr>
+<td>Compare two means</td>
+<td><code>stats.ttest_ind(a, b, equal_var=False)</code></td>
+</tr>
+<tr>
+<td>Two categorical columns</td>
+<td><code>stats.chi2_contingency(pd.crosstab(df.a, df.b))</code></td>
+</tr>
+<tr>
+<td>Correlation</td>
+<td><code>stats.pearsonr(x, y)</code>, <code>stats.spearmanr(x, y)</code></td>
+</tr>
+<tr>
+<td>Fit a curve</td>
+<td><code>params, _ = optimize.curve_fit(f, x, y, p0=[...])</code></td>
+</tr>
+<tr>
+<td>Minimise one variable</td>
+<td><code>optimize.minimize_scalar(f, bounds=(lo, hi), method="bounded")</code></td>
+</tr>
+<tr>
+<td>Interpolate</td>
+<td><code>interpolate.make_interp_spline(x, y, k=3)(new_x)</code></td>
+</tr>
+<tr>
+<td>Area under a curve</td>
+<td><code>integrate.quad(f, a, b)</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s12-11">12.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> A store gets on average 25 orders per hour at lunch time. Using a Poisson distribution, what is the probability of 35 or more orders in one hour? What count is only exceeded 5% of the time?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">lunch</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P(35 or more) = </span><span class="si">{</span><span class="n">lunch</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">34</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>   <span class="c1"># sf(k) = P(X &gt; k), so sf(34) = P(X &gt;= 35)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;95th percentile: </span><span class="si">{</span><span class="n">lunch</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> orders&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">P(35 or more) = 0.0338
+95th percentile: 33 orders</pre></div></div>
+<div class="md"><p><strong>2.</strong> Compute a 95% confidence interval for the mean daily revenue at store S4. Is the interval wider or narrower than S1's, and why?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">s4_rev</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S4&quot;</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+<span class="n">lo4</span><span class="p">,</span> <span class="n">hi4</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">s4_rev</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="n">s4_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">scale</span><span class="o">=</span><span class="n">stats</span><span class="o">.</span><span class="n">sem</span><span class="p">(</span><span class="n">s4_rev</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;S4: mean </span><span class="si">{</span><span class="n">s4_rev</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, CI </span><span class="si">{</span><span class="n">lo4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, width </span><span class="si">{</span><span class="n">hi4</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lo4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;S1 width: </span><span class="si">{</span><span class="n">high</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">low</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">S4: mean 5570, CI 5404 to 5736, width 332
+S1 width: 384</pre></div></div>
+<div class="md"><p>Both stores have 366 days, so the width depends on how much daily revenue varies. S4 is a smaller store, so its revenue varies less in rupees and its interval is narrower.</p>
+<p><strong>3.</strong> Are weekend days (Saturday and Sunday) different from weekdays in revenue at store S3? Run a Welch t-test and report the difference in means as well as the p-value.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">s3</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="n">daily</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S3&quot;</span><span class="p">]</span>
+<span class="n">weekend</span> <span class="o">=</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;date&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_of_week</span> <span class="o">&gt;=</span> <span class="mi">5</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">s3</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">weekend</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">],</span> <span class="n">s3</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">weekend</span><span class="p">,</span> <span class="s2">&quot;revenue&quot;</span><span class="p">]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;weekend mean </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, weekday mean </span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">weekend mean 11341, weekday mean 8830, p = 6.5e-15</pre></div></div>
+<div class="md"><p><strong>4.</strong> Use <code>chi2_contingency</code> to test whether the product <strong>category</strong> depends on the <strong>store</strong>. Then look at the observed/expected ratios: is any difference large enough to matter?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">cat_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">orders</span><span class="p">[</span><span class="s2">&quot;store_id&quot;</span><span class="p">],</span> <span class="n">orders</span><span class="p">[</span><span class="s2">&quot;category&quot;</span><span class="p">])</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2_contingency</span><span class="p">(</span><span class="n">cat_table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;p-value = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">cat_table</span> <span class="o">/</span> <span class="n">res</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">p-value = 0.147
+category  Bakery  Coffee   Food    Tea
+store_id                              
+S1         1.018   0.988  0.999  1.008
+S2         0.980   1.001  1.012  1.020
+S3         0.999   1.013  1.004  0.963
+S4         0.994   0.992  0.986  1.037</pre></div></div>
+<div class="md"><p>Whatever the p-value, ratios close to 1.0 mean each store sells roughly the same mix. Remember the misreading table in <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-4">12.4</a>: significance and importance are different things.</p>
+<p><strong>5.</strong> Fit a straight line <code>cups = m * temp + c</code> to the S3 Cold Brew data with <code>curve_fit</code>. Then use it to predict cups on a 32 °C day. Why might a straight line be a poor model here (look back at the scatter plot in <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-6">12.6</a>)?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">line</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">m</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="n">c</span>
+
+<span class="p">(</span><span class="n">m_hat</span><span class="p">,</span> <span class="n">c_hat</span><span class="p">),</span> <span class="n">_</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">curve_fit</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;temp_c&quot;</span><span class="p">],</span> <span class="n">s3</span><span class="p">[</span><span class="s2">&quot;cold_brew&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;slope </span><span class="si">{</span><span class="n">m_hat</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> cups per °C, intercept </span><span class="si">{</span><span class="n">c_hat</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;prediction at 32 °C: </span><span class="si">{</span><span class="n">line</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="n">m_hat</span><span class="p">,</span><span class="w"> </span><span class="n">c_hat</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> cups&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">slope 0.84 cups per °C, intercept -15.9
+prediction at 32 °C: 11.0 cups</pre></div></div>
+<div class="md"><p>The real data jumps at around 29 °C rather than rising steadily, so a straight line underestimates hot days and overestimates mild ones. In the machine learning stage you will meet models that can learn shapes like this.</p></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

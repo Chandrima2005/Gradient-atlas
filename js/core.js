@@ -19,14 +19,21 @@ function typeset(el) { if (!el) return; const go = () => window.MathJax.typesetP
 // ML keeps the original unprefixed links (#ch11, #route-15) so old bookmarks still work.
 const COURSES = {
   py: {
-    id: 'py', name: 'Python', stage: 1, dir: '/data/py/', pfx: 'py/', first: 1, last: 20,
+    id: 'py', name: 'Python', short: 'Python', stage: 1, dir: '/data/py/', pfx: 'py/', first: 1, last: 20,
     quick: [[6, 'Functions'], [10, 'OOP'], [7, 'Exceptions'], [14, 'Generators'], [17, 'Concurrency'], [20, 'Pydantic']],
     intro: 'Each station is a chapter. Pick the chapter you want to reach and the map shows only the chapters you need first, in order.',
     // programming builds on itself, so any single reference counts and the Basics come first
     rule: { direct: 1, background: 2, advised: t => t >= 5 ? [1, 2, 3, 4].map(n => [n, 'the Python basics everything builds on']) : [] },
   },
+  libs: {
+    id: 'libs', name: 'Python libraries', short: 'Libraries', stage: 2, dir: '/data/libs/', pfx: 'libs/', first: 1, last: 13,
+    quick: [[2, 'Boolean masks'], [3, 'Broadcasting'], [7, 'Cleaning data'], [8, 'groupby and merge'], [11, 'Seaborn'], [12, 'Hypothesis tests']],
+    intro: 'Each station is a chapter. Pick the chapter you want to reach and the map shows only the chapters you need first, in order.',
+    // pandas sits on NumPy arrays, and every later chapter works with DataFrames
+    rule: { direct: 1, background: 2, advised: t => [...(t >= 5 ? [[1, 'pandas columns are NumPy arrays']] : []), ...(t >= 6 ? [[5, 'Series and DataFrames, used in every later chapter']] : [])] },
+  },
   ml: {
-    id: 'ml', name: 'Machine learning', stage: 3, dir: '/data/', pfx: '', first: 1, last: 24,
+    id: 'ml', name: 'Machine learning', short: 'ML', stage: 3, dir: '/data/', pfx: '', first: 1, last: 24,
     quick: [[19, 'Gradient boosting'], [16, 'SVMs'], [20, 'Clustering'], [23, 'Hyperparameter tuning'], [24, 'SHAP & deployment'], [13, 'Logistic regression']],
     intro: 'Each station is a chapter. Pick the chapter you want to reach and the map shows only the chapters you need first, in order.',
     rule: { direct: 2, background: 4, advised: t => t >= 11 && t <= 21 ? [[8, 'the book says read first (0.9)'], [9, 'the book says read first (0.9)']] : [] },

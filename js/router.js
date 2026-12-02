@@ -1,7 +1,7 @@
 // router: every page has a normal URL (see js/paths.js), and the code below works on route keys.
 // Site-wide: home, route (the five-stage pathway), route-<stage> (preview of a stage), console
 // Per course: ML keys have no prefix (ch11, s11-2-2, route-ml, route-15, recall, quiz-13, review)
-//             Python keys start with py/ (py/ch6, py/s6-2-1, py/route, py/route-6, py/recall, py/quiz-6)
+//             Python keys start with py/ (py/ch6, py/s6-2-1, py/route, py/route-6, py/recall, py/quiz-6), Python libraries keys with libs/
 import { $, $$, M, C, setCourse } from './core.js';
 import { toPath, toKey, isKey } from './paths.js';
 import { Home } from './views/home.js';
@@ -32,12 +32,11 @@ function show(v) {
 }
 const TITLES = {
   home: () => 'Gradient Atlas: Data Science Roadmap, Python, Machine Learning & GenAI',
-  metro: () => C.id === 'py' ? 'Python for Data Science: Free Course | Gradient Atlas' : 'Machine Learning for Data Science: Free Course | Gradient Atlas',
+  metro: () => ({ py: 'Python for Data Science: Free Course | Gradient Atlas', libs: 'Python Libraries for Data Science: NumPy, pandas, Matplotlib | Gradient Atlas' })[C.id] || 'Machine Learning for Data Science: Free Course | Gradient Atlas',
   console: () => 'Search | Gradient Atlas',
   recall: () => `${C.name} Flashcards and Quizzes | Gradient Atlas`,
 };
 const STAGE_TITLES = {
-  libs: 'Python Libraries for Data Science: NumPy, pandas, Matplotlib | Gradient Atlas',
   dl: 'Deep Learning Roadmap: Neural Networks to Transformers | Gradient Atlas',
   genai: 'Generative AI Roadmap: LLMs, RAG and LangChain | Gradient Atlas',
 };
@@ -63,7 +62,7 @@ async function route() {
   }
   // course pages
   let course = 'ml';
-  if ((m = h.match(/^py\/(.*)$/))) { course = 'py'; h = m[1] || 'route'; }
+  if ((m = h.match(/^(py|libs)\/(.*)$/))) { course = m[1]; h = m[2] || 'route'; }
   if (h === 'route-ml' || h === 'metro') h = 'route';
   try { await setCourse(course); } catch { $('.stage').insertAdjacentHTML('afterbegin', '<p class="loading" style="padding:40px">This course didn\'t load. Reload the page to try again.</p>'); return; }
   if (my !== ticket) return;

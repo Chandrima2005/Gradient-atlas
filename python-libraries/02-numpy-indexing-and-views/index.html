@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>NumPy indexing and views – Python Libraries for Data Science Chapter 2 | Gradient Atlas</title>
+<meta name="description" content="Creating an array is only half the job. Most real work is about &lt;strong&gt;picking out&lt;/strong&gt; the values you care about: the last week of sales, the rainy…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/02-numpy-indexing-and-views/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="NumPy indexing and views – Python Libraries for Data Science Chapter 2 | Gradient Atlas">
+<meta property="og:description" content="Creating an array is only half the job. Most real work is about &lt;strong&gt;picking out&lt;/strong&gt; the values you care about: the last week of sales, the rainy…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/02-numpy-indexing-and-views/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "NumPy indexing and views", "headline": "NumPy indexing and views", "description": "Creating an array is only half the job. Most real work is about <strong>picking out</strong> the values you care about: the last week of sales, the rainy…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/02-numpy-indexing-and-views/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT26M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "NumPy indexing and views", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/02-numpy-indexing-and-views/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 2</p>
+<h1>NumPy indexing and views</h1>
+<p class="lead">Creating an array is only half the job. Most real work is about &lt;strong&gt;picking out&lt;/strong&gt; the values you care about: the last week of sales, the rainy days, the three busiest stores. NumPy gives you a small set of tools for this, and once you know them you will use them in every chapter that follows, including all of pandas.</p>
+<article class="body"><div class="md"><p>By the end of this chapter you will be able to slice 1-D and 2-D arrays, filter them with conditions, pick values by position lists, sort them, and explain when a result shares memory with the original. It builds on <a class="xref" href="/python-libraries/01-numpy-arrays/">Chapter 1</a>, especially shapes (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-2">1.2</a>) and reshaping (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-6">1.6</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="s2-1">2.1 Picking single elements</h3>
+<div class="md"><p>Indexing an array works like indexing a list: positions start at 0, and negative positions count from the end. <code>-1</code> is the last element, <code>-2</code> the one before it.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">42</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">51</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">66</span><span class="p">])</span>   <span class="c1"># cups sold, Monday to Sunday</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>     <span class="c1"># Monday</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>     <span class="c1"># Thursday</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>    <span class="c1"># Sunday, counted from the end</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>    <span class="c1"># Saturday</span>
+</code></pre><div class="outs"><pre class="out-text">42
+47
+66
+72</pre></div></div>
+<div class="md"><p>The first and last values print as plain numbers. Asking for a position that does not exist raises an <code>IndexError</code>, exactly as with a list:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">cups</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span>
+<span class="k">except</span> <span class="ne">IndexError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;IndexError:&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">IndexError: index 7 is out of bounds for axis 0 with size 7</pre></div></div>
+<div class="md"><p>You can also change one value in place by assigning to its position:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cups</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">50</span>       <span class="c1"># correct a typo in Wednesday&#39;s count</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[42 38 50 47 60 72 66]</pre></div></div>
+<h3 id="s2-2">2.2 Slicing with start, stop and step</h3>
+<div class="md"><p>A <strong>slice</strong> <code>a[start:stop:step]</code> takes a run of elements. As with <code>range</code>, <code>start</code> is included and <code>stop</code> is excluded. Any part can be left out: a missing start means "from the beginning", a missing stop means "to the end", and a missing step means 1.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">week</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>          <span class="c1"># day numbers 1..7</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">])</span>    <span class="c1"># positions 1, 2, 3</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>     <span class="c1"># first three</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[</span><span class="mi">4</span><span class="p">:])</span>     <span class="c1"># from position 4 to the end</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[::</span><span class="mi">2</span><span class="p">])</span>    <span class="c1"># every second day</span>
+</code></pre><div class="outs"><pre class="out-text">[2 3 4]
+[1 2 3]
+[5 6 7]
+[1 3 5 7]</pre></div></div>
+<div class="md"><p>A negative step walks backwards. <code>a[::-1]</code> is the quickest way to reverse an array, and negative positions work inside slices too.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>     <span class="c1"># reversed</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:])</span>      <span class="c1"># last three days</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># from position 5 down to (not including) position 1</span>
+</code></pre><div class="outs"><pre class="out-text">[7 6 5 4 3 2 1]
+[5 6 7]
+[6 5 4 3]</pre></div></div>
+<div class="md"><p>Unlike single indices, slices never raise an error when they go past the end. They just stop early, so <code>week[5:100]</code> gives the last two days.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">week</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">100</span><span class="p">])</span>
+</code></pre><div class="outs"><pre class="out-text">[6 7]</pre></div></div>
+<h3 id="s2-3">2.3 Rows, columns and blocks in 2-D</h3>
+<div class="md"><p>A 2-D array takes one index per axis, separated by a comma: <code>m[row, col]</code>. Each part can be a single number or a slice, so you can take one cell, a full row, a full column or a rectangular block.</p>
+<p>Let's load a real table. <code>data/weather.csv</code> holds one temperature per day for three cities, listed city by city (all of Pune's 366 days, then Mumbai's, then Bengaluru's). <code>np.loadtxt</code> reads numeric columns from a text file.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">temp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="n">cities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;Pune&quot;</span><span class="p">,</span> <span class="s2">&quot;Mumbai&quot;</span><span class="p">,</span> <span class="s2">&quot;Bengaluru&quot;</span><span class="p">])</span>
+<span class="n">temp</span> <span class="o">=</span> <span class="n">temp</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">366</span><span class="p">)</span>      <span class="c1"># one row per city, one column per day of 2024</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(1098,)
+(3, 366)</pre></div></div>
+<div class="md"><p>Now axis 0 is the city and axis 1 is the day of the year.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>          <span class="c1"># Mumbai on 1 January (one cell)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">5</span><span class="p">])</span>         <span class="c1"># Bengaluru, first five days (part of a row)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>          <span class="c1"># all three cities on 1 January (a column)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>        <span class="c1"># leaving out the column index means &quot;all columns&quot;</span>
+</code></pre><div class="outs"><pre class="out-text">24.0
+[20.8 21.  22.8 21.4 22.3]
+[23.4 24.  20.8]
+366</pre></div></div>
+<div class="md"><p><code>temp[0]</code> is the whole Pune row, all 366 values (we print only its size to keep the output short). A block is just a slice on both axes:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">first_week</span> <span class="o">=</span> <span class="n">temp</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">7</span><span class="p">]</span>       <span class="c1"># every city, days 0-6</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_week</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_week</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(3, 7)
+[[23.4 19.7 23.7 20.4 20.6 22.9 24.7]
+ [24.  25.8 26.8 22.1 24.7 24.9 26.4]
+ [20.8 21.  22.8 21.4 22.3 23.5 20. ]]</pre></div></div>
+<div class="md"><p>The result is a smaller 2-D array of shape <code>(3, 7)</code>. Notice the difference between <code>temp[0]</code> (shape <code>(366,)</code>, a 1-D row) and <code>temp[0:1]</code> (shape <code>(1, 366)</code>, still 2-D). A single number removes an axis; a slice keeps it.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">temp</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(366,) (1, 366)</pre></div></div>
+<h3 id="s2-4">2.4 Views and copies</h3>
+<div class="md"><p>Here is the most surprising thing about NumPy slicing: <strong>a slice does not copy the data</strong>. It returns a <strong>view</strong>, a new array object that looks at the same block of memory. This makes slicing instant even on huge arrays, but it also means that changing the view changes the original.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">90</span><span class="p">])</span>
+<span class="n">coffee</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>          <span class="c1"># a view of the first four prices</span>
+
+<span class="n">coffee</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">999</span>              <span class="c1"># change the view...</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>                <span class="c1"># ...and the original changed too</span>
+</code></pre><div class="outs"><pre class="out-text">[999 160 180 200  90]</pre></div></div>
+<div class="md"><p><code>np.shares_memory</code> tells you whether two arrays use the same memory. When you want an independent array, call <code>.copy()</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">90</span><span class="p">])</span>
+<span class="n">view</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>
+<span class="n">safe</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">view</span><span class="p">))</span>   <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">safe</span><span class="p">))</span>   <span class="c1"># False</span>
+
+<span class="n">safe</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">999</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>                           <span class="c1"># unchanged</span>
+</code></pre><div class="outs"><pre class="out-text">True
+False
+[120 160 180 200  90]</pre></div></div>
+<div class="md"><p>Reshaping and transposing also usually return views (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-6">1.6</a>). The indexing tools in the rest of this chapter (boolean masks and position lists) are different: they always build a <strong>new</strong> array, i.e. a copy.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic slice <code>a[2:5]</code>, <code>m[:, 0]</code></td>
+<td>view</td>
+</tr>
+<tr>
+<td><code>reshape</code>, <code>.T</code>, <code>ravel</code> (usually)</td>
+<td>view</td>
+</tr>
+<tr>
+<td>Boolean mask <code>a[a &gt; 0]</code></td>
+<td>copy</td>
+</tr>
+<tr>
+<td>Position list <code>a[[0, 2]]</code></td>
+<td>copy</td>
+</tr>
+<tr>
+<td><code>a.copy()</code></td>
+<td>copy</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why care? Two reasons. First, a function that modifies a slice it was given may silently change the caller's data. Second, a small slice of a huge array keeps the whole huge array alive in memory. If in doubt, <code>.copy()</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">big</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">)</span>
+<span class="n">small</span> <span class="o">=</span> <span class="n">big</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>        <span class="c1"># without .copy(), &#39;small&#39; would keep all 80 MB alive</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">small</span><span class="o">.</span><span class="n">nbytes</span><span class="p">,</span> <span class="s2">&quot;bytes&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">80 bytes</pre></div></div>
+<h3 id="s2-5">2.5 Boolean masks and combining conditions</h3>
+<div class="md"><p>Comparing an array with a value gives an array of <code>True</code>/<code>False</code>, one per element. This is called a <strong>mask</strong>. Putting a mask inside square brackets keeps only the positions where the mask is <code>True</code>. This is how you filter data in NumPy, and it is exactly how pandas filtering works too (<a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/">Chapter 6</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">42</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">66</span><span class="p">])</span>
+<span class="n">busy</span> <span class="o">=</span> <span class="n">cups</span> <span class="o">&gt;</span> <span class="mi">55</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">busy</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span><span class="p">[</span><span class="n">busy</span><span class="p">])</span>          <span class="c1"># only the busy days</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">busy</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>          <span class="c1"># True counts as 1, so this counts busy days</span>
+</code></pre><div class="outs"><pre class="out-text">[False False False False  True  True  True]
+[60 72 66]
+3</pre></div></div>
+<div class="md"><p>Summing a mask is a handy way to count matches, because <code>True</code> counts as 1 and <code>False</code> as 0. Let's ask a real question: how many days in 2024 was Pune warmer than 30 °C?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">pune</span> <span class="o">=</span> <span class="n">temp</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">pune</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot;days above 30 °C in Pune&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pune</span><span class="p">[</span><span class="n">pune</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">][:</span><span class="mi">5</span><span class="p">])</span>     <span class="c1"># the first five of those temperatures</span>
+</code></pre><div class="outs"><pre class="out-text">36 days above 30 °C in Pune
+[30.1 31.  30.4 30.4 31.7]</pre></div></div>
+<div class="md"><p>To combine conditions, use <code>&amp;</code> (and), <code>|</code> (or) and <code>~</code> (not). Python's own <code>and</code>, <code>or</code> and <code>not</code> do <strong>not</strong> work on arrays. Each condition must be wrapped in parentheses, because <code>&amp;</code> and <code>|</code> bind more tightly than <code>&gt;</code> and <code>&lt;</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">rain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">366</span><span class="p">)</span>
+<span class="n">pune_rain</span> <span class="o">=</span> <span class="n">rain</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">warm_and_dry</span> <span class="o">=</span> <span class="p">(</span><span class="n">pune</span> <span class="o">&gt;</span> <span class="mi">25</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pune_rain</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">cold_or_wet</span> <span class="o">=</span> <span class="p">(</span><span class="n">pune</span> <span class="o">&lt;</span> <span class="mi">18</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">pune_rain</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;warm and dry days:&quot;</span><span class="p">,</span> <span class="n">warm_and_dry</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;cold or very wet days:&quot;</span><span class="p">,</span> <span class="n">cold_or_wet</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;not warm-and-dry:&quot;</span><span class="p">,</span> <span class="p">(</span><span class="o">~</span><span class="n">warm_and_dry</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">warm and dry days: 131
+cold or very wet days: 31
+not warm-and-dry: 235</pre></div></div>
+<div class="md"><p>The first and last counts are opposites: "warm and dry" plus "not warm and dry" always adds up to 366. Forgetting the parentheses is the most common error here; see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-9">2.9</a>.</p></div>
+<h3 id="s2-6">2.6 Assigning through masks, and np.where</h3>
+<div class="md"><p>A mask can also appear on the <strong>left</strong> of <code>=</code>. Then it changes only the matching positions, in the original array. This is the NumPy way to say "for every value that ..., set it to ...".</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">readings</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">21.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">999.0</span><span class="p">,</span> <span class="mf">23.1</span><span class="p">,</span> <span class="mf">22.8</span><span class="p">,</span> <span class="o">-</span><span class="mf">999.0</span><span class="p">,</span> <span class="mf">24.0</span><span class="p">])</span>   <span class="c1"># -999 means &quot;sensor failed&quot;</span>
+<span class="n">readings</span><span class="p">[</span><span class="n">readings</span> <span class="o">==</span> <span class="o">-</span><span class="mi">999</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>                              <span class="c1"># mark as missing</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[21.5  nan 23.1 22.8  nan 24. ]</pre></div></div>
+<div class="md"><p>Note that <code>np.nan</code> only fits in a float array. In an integer array you would need a different placeholder, or convert with <code>astype(float)</code> first (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-5">1.5</a>).</p>
+<p>Capping values works the same way. Here no order may contain more than 10 units:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">qty</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
+<span class="n">qty</span><span class="p">[</span><span class="n">qty</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">]</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qty</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[ 1  2 10  3  1 10]</pre></div></div>
+<div class="md"><p>When you want a <strong>new</strong> array that picks between two options, use <code>np.where(condition, value_if_true, value_if_false)</code>. It works element by element, like an <code>if</code>/<code>else</code> applied to every position at once.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">42</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">66</span><span class="p">])</span>
+<span class="n">label</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cups</span> <span class="o">&gt;</span> <span class="mi">55</span><span class="p">,</span> <span class="s2">&quot;busy&quot;</span><span class="p">,</span> <span class="s2">&quot;normal&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+
+<span class="n">bonus</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cups</span> <span class="o">&gt;</span> <span class="mi">55</span><span class="p">,</span> <span class="n">cups</span> <span class="o">*</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>    <span class="c1"># 10% bonus points on busy days</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bonus</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">['normal' 'normal' 'normal' 'normal' 'busy' 'busy' 'busy']
+[0.  0.  0.  0.  6.  7.2 6.6]</pre></div></div>
+<div class="md"><p>With only a condition, <code>np.where(mask)</code> returns the <strong>positions</strong> where the mask is <code>True</code>. For a 1-D array you take element <code>[0]</code> of the result to get them as an array.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">hot_days</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">pune</span> <span class="o">&gt;</span> <span class="mf">31.5</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">hot_days</span><span class="p">)</span>          <span class="c1"># day-of-year positions (0 = 1 January)</span>
+</code></pre><div class="outs"><pre class="out-text">[118 120 130 131 138 140 144 152 157 159 162 170]</pre></div></div>
+<h3 id="s2-7">2.7 Fancy indexing with position lists</h3>
+<div class="md"><p>Sometimes you know exactly which positions you want, and they are not a neat slice. Pass a list (or array) of integers and NumPy returns those elements in that order. This is called <strong>fancy indexing</strong> or integer-array indexing.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">menu_prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">140</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="mi">70</span><span class="p">])</span>
+<span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span>          <span class="c1"># positions of the items one customer bought</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">menu_prices</span><span class="p">[</span><span class="n">order</span><span class="p">])</span>          <span class="c1"># repeats are allowed</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">menu_prices</span><span class="p">[</span><span class="n">order</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>    <span class="c1"># bill total</span>
+</code></pre><div class="outs"><pre class="out-text">[180 180 140  70]
+570</pre></div></div>
+<div class="md"><p>Order matters and repeats are allowed, which makes fancy indexing a lookup tool: turn codes into values. On a 2-D array, a list in one position picks whole rows or columns:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">:</span><span class="mi">3</span><span class="p">])</span>      <span class="c1"># Bengaluru then Pune, first three days</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">182</span><span class="p">,</span> <span class="mi">365</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># all cities on 1 Jan, 1 Jul and 31 Dec</span>
+</code></pre><div class="outs"><pre class="out-text">[[20.8 21.  22.8]
+ [23.4 19.7 23.7]]
+[[23.4 29.1 24.2]
+ [24.  31.  25.8]
+ [20.8 26.3 17.6]]</pre></div></div>
+<div class="md"><p>Remember that fancy indexing always returns a copy (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-4">2.4</a>). Assigning <strong>through</strong> it, as in <code>a[[0, 3]] = 0</code>, does change the original, just like with masks.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">picked</span> <span class="o">=</span> <span class="n">a</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
+<span class="n">picked</span><span class="p">[:]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>               <span class="c1"># changes only the copy</span>
+<span class="n">a</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">]]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>               <span class="c1"># changes a itself</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">picked</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[ 0 -1  2  3 -1  5] [-1 -1]</pre></div></div>
+<h3 id="s2-8">2.8 Sorting, argsort and argmax</h3>
+<div class="md"><p><code>np.sort(a)</code> returns a sorted copy. Often, though, you need to know <strong>where</strong> values came from, not just the values. <code>np.argsort(a)</code> returns the positions that would sort the array; you can then use those positions (fancy indexing again) to reorder other arrays the same way.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">items</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;Espresso&quot;</span><span class="p">,</span> <span class="s2">&quot;Latte&quot;</span><span class="p">,</span> <span class="s2">&quot;Masala Chai&quot;</span><span class="p">,</span> <span class="s2">&quot;Croissant&quot;</span><span class="p">,</span> <span class="s2">&quot;Cookie&quot;</span><span class="p">])</span>
+<span class="n">sold</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">310</span><span class="p">,</span> <span class="mi">540</span><span class="p">,</span> <span class="mi">620</span><span class="p">,</span> <span class="mi">280</span><span class="p">,</span> <span class="mi">150</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">sold</span><span class="p">))</span>                 <span class="c1"># just the values, smallest first</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">sold</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>       <span class="c1"># positions, largest first</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">order</span><span class="p">])</span>                  <span class="c1"># names, best seller first</span>
+</code></pre><div class="outs"><pre class="out-text">[150 280 310 540 620]
+[2 1 0 3 4]
+['Masala Chai' 'Latte' 'Espresso' 'Croissant' 'Cookie']</pre></div></div>
+<div class="md"><p>Reversing the argsort result with <code>[::-1]</code> (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-2">2.2</a>) gives descending order. <code>argmax</code> and <code>argmin</code> return the position of the single largest or smallest value, which answers questions like "which day was hottest?".</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">hottest</span> <span class="o">=</span> <span class="n">pune</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;hottest day of year:&quot;</span><span class="p">,</span> <span class="n">hottest</span><span class="p">,</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">pune</span><span class="p">[</span><span class="n">hottest</span><span class="p">],</span> <span class="s2">&quot;°C&quot;</span><span class="p">)</span>
+
+<span class="n">city_means</span> <span class="o">=</span> <span class="n">temp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>            <span class="c1"># one mean per city (axis is explained in 3.3)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cities</span><span class="p">[</span><span class="n">city_means</span><span class="o">.</span><span class="n">argmax</span><span class="p">()],</span> <span class="s2">&quot;is the warmest city on average&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">hottest day of year: 152 -&gt; 32.1 °C
+Mumbai is the warmest city on average</pre></div></div>
+<div class="md"><p>To find the top few values without sorting everything, combine <code>argsort</code> with a slice:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">top3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">pune</span><span class="p">)[</span><span class="o">-</span><span class="mi">3</span><span class="p">:][::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">top3</span><span class="p">,</span> <span class="n">pune</span><span class="p">[</span><span class="n">top3</span><span class="p">])</span>
+</code></pre><div class="outs"><pre class="out-text">[152 157 144] [32.1 32.  31.8]</pre></div></div>
+<h3 id="s2-9">2.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changing a slice and expecting the original to stay the same</td>
+<td>The original changes too, because a slice is a view</td>
+<td>Use <code>a[2:5].copy()</code> when you need independent data</td>
+</tr>
+<tr>
+<td><code>a &gt; 5 &amp; a &lt; 10</code> without parentheses</td>
+<td><code>&amp;</code> runs first, giving a confusing error or wrong result</td>
+<td><code>(a &gt; 5) &amp; (a &lt; 10)</code></td>
+</tr>
+<tr>
+<td>Using <code>and</code> / <code>or</code> with arrays</td>
+<td><code>ValueError: The truth value of an array ... is ambiguous</code></td>
+<td>Use <code>&amp;</code>, <code>&#124;</code>, <code>~</code></td>
+</tr>
+<tr>
+<td><code>m[0][1]</code> in a loop over 2-D data</td>
+<td>Works but builds a temporary row each time</td>
+<td>Use one index tuple: <code>m[0, 1]</code></td>
+</tr>
+<tr>
+<td>Assigning <code>np.nan</code> into an integer array</td>
+<td><code>ValueError: cannot convert float NaN to integer</code></td>
+<td>Convert first: <code>a = a.astype(float)</code></td>
+</tr>
+<tr>
+<td>Expecting <code>np.sort</code> or <code>argsort</code> to give descending order</td>
+<td>Results are always ascending</td>
+<td>Reverse with <code>[::-1]</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s2-10">2.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First / last element</td>
+<td><code>a[0]</code>, <code>a[-1]</code></td>
+</tr>
+<tr>
+<td>Slice (stop excluded)</td>
+<td><code>a[2:5]</code></td>
+</tr>
+<tr>
+<td>Every second element / reverse</td>
+<td><code>a[::2]</code>, <code>a[::-1]</code></td>
+</tr>
+<tr>
+<td>One cell of a 2-D array</td>
+<td><code>m[row, col]</code></td>
+</tr>
+<tr>
+<td>A row / a column</td>
+<td><code>m[0]</code>, <code>m[:, 0]</code></td>
+</tr>
+<tr>
+<td>A block</td>
+<td><code>m[:2, 1:4]</code></td>
+</tr>
+<tr>
+<td>Independent copy</td>
+<td><code>b = a[2:5].copy()</code></td>
+</tr>
+<tr>
+<td>Do two arrays share memory?</td>
+<td><code>np.shares_memory(a, b)</code></td>
+</tr>
+<tr>
+<td>Filter by a condition</td>
+<td><code>a[a &gt; 10]</code></td>
+</tr>
+<tr>
+<td>Combine conditions</td>
+<td><code>a[(a &gt; 10) &amp; (a &lt; 20)]</code>, <code>&#124;</code> for or, <code>~</code> for not</td>
+</tr>
+<tr>
+<td>Count matches</td>
+<td><code>(a &gt; 10).sum()</code></td>
+</tr>
+<tr>
+<td>Replace matching values</td>
+<td><code>a[a &lt; 0] = 0</code></td>
+</tr>
+<tr>
+<td>Choose between two values</td>
+<td><code>np.where(a &gt; 10, "high", "low")</code></td>
+</tr>
+<tr>
+<td>Pick positions</td>
+<td><code>a[[0, 3, 3]]</code></td>
+</tr>
+<tr>
+<td>Sorted copy / sorting positions</td>
+<td><code>np.sort(a)</code>, <code>np.argsort(a)</code></td>
+</tr>
+<tr>
+<td>Position of max / min</td>
+<td><code>a.argmax()</code>, <code>a.argmin()</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s2-11">2.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> Using <code>temp</code> from 2.3, take Mumbai's temperatures for the last 7 days of the year, and print them in reverse order (31 December first).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">mumbai_last_week</span> <span class="o">=</span> <span class="n">temp</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">7</span><span class="p">:]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mumbai_last_week</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</code></pre><div class="outs"><pre class="out-text">[25.8 24.4 21.9 25.1 26.1 26.1 24.1]</pre></div></div>
+<div class="md"><p><strong>2.</strong> Make <code>x = np.arange(10)</code>, then <code>y = x[3:7]</code>. Set every value of <code>y</code> to 0. What does <code>x</code> look like now? Repeat with <code>.copy()</code> and check both cases with <code>np.shares_memory</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
+<span class="n">y</span><span class="p">[:]</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>    <span class="c1"># x changed: y is a view</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">y</span><span class="p">[:]</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>    <span class="c1"># x unchanged: y is a copy</span>
+</code></pre><div class="outs"><pre class="out-text">[0 1 2 0 0 0 0 7 8 9] True
+[0 1 2 3 4 5 6 7 8 9] False</pre></div></div>
+<div class="md"><p><strong>3.</strong> For Bengaluru (row 2 of <code>temp</code> and <code>rain</code>), count the days that were both cooler than 22 °C <strong>and</strong> had some rain (more than 0 mm). Then count the days that had no rain at all.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [30]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">blr_t</span><span class="p">,</span> <span class="n">blr_r</span> <span class="o">=</span> <span class="n">temp</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">rain</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;cool and rainy:&quot;</span><span class="p">,</span> <span class="p">((</span><span class="n">blr_t</span> <span class="o">&lt;</span> <span class="mi">22</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">blr_r</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;dry days:&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">blr_r</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">cool and rainy: 12
+dry days: 251</pre></div></div>
+<div class="md"><p><strong>4.</strong> Simulate 20 order quantities with <code>rng.integers(1, 6, size=20)</code>. Replace every 5 with 4 (a promotion caps orders at 4), then use <code>np.where</code> to make a label array that says <code>"single"</code> for quantity 1 and <code>"multi"</code> otherwise.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [31]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">q</span><span class="p">[</span><span class="n">q</span> <span class="o">==</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span> <span class="s2">&quot;multi&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">q</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">4</span>
+</code></pre><div class="outs"><pre class="out-text">[1 4 4 3 3 4 1 4 2 1 3 4 4 4 4 4 3 1 4 3]
+['single' 'multi' 'multi' 'multi' 'multi' 'multi' 'single' 'multi' 'multi'
+ 'single' 'multi' 'multi' 'multi' 'multi' 'multi' 'multi' 'multi' 'single'
+ 'multi' 'multi']</pre></div></div>
+<div class="md"><p><strong>5.</strong> Using <code>items</code> and <code>sold</code> from 2.8, print the names of the two <strong>worst</strong>-selling items, worst first.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [32]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">worst2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">sold</span><span class="p">)[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">worst2</span><span class="p">])</span>
+</code></pre><div class="outs"><pre class="out-text">['Cookie' 'Croissant']</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

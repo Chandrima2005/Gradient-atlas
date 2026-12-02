@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>Linear algebra and random simulation with NumPy – Python Libraries for Data Science Chapter 4 | Gradient Atlas</title>
+<meta name="description" content="This chapter covers two toolkits that power a lot of data science behind the scenes. &lt;strong&gt;Linear algebra&lt;/strong&gt; is the maths of tables of numbers:…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="Linear algebra and random simulation with NumPy – Python Libraries for Data Science Chapter 4 | Gradient Atlas">
+<meta property="og:description" content="This chapter covers two toolkits that power a lot of data science behind the scenes. &lt;strong&gt;Linear algebra&lt;/strong&gt; is the maths of tables of numbers:…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Linear algebra and random simulation with NumPy", "headline": "Linear algebra and random simulation with NumPy", "description": "This chapter covers two toolkits that power a lot of data science behind the scenes. <strong>Linear algebra</strong> is the maths of tables of numbers:…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT29M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "Linear algebra and random simulation with NumPy", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 4</p>
+<h1>Linear algebra and random simulation with NumPy</h1>
+<p class="lead">This chapter covers two toolkits that power a lot of data science behind the scenes. &lt;strong&gt;Linear algebra&lt;/strong&gt; is the maths of tables of numbers: multiplying them, solving equations with them, and fitting a straight line through data. &lt;strong&gt;Random simulation&lt;/strong&gt; lets you answer &quot;what usually happens?&quot; questions by playing a situation out thousands of times on the computer.</p>
+<article class="body"><div class="md"><p>You do not need any maths beyond school level here. By the end you will be able to multiply matrices and predict the result's shape, solve a small system of equations, fit a trend line to real sales data, draw samples from common distributions, and run a reproducible Monte Carlo simulation. It builds on <a class="xref" href="/python-libraries/03-numpy-maths-aggregation-and-broadcasting/">Chapter 3</a> (aggregations, <code>axis</code> and broadcasting) and the random Generator from 1.4.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="s4-1">4.1 Dot products and matrix multiplication</h3>
+<div class="md"><p>The <strong>dot product</strong> of two equal-length vectors multiplies them element by element and adds up the results. You have already computed one: a bill is quantities times prices, summed. NumPy writes it as <code>np.dot(a, b)</code> or, more readably, <code>a @ b</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">qty</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>            <span class="c1"># Latte, Croissant, Cookie</span>
+<span class="n">price</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">180</span><span class="p">,</span> <span class="mi">140</span><span class="p">,</span> <span class="mi">70</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">((</span><span class="n">qty</span> <span class="o">*</span> <span class="n">price</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>           <span class="c1"># the long way (see 3.1 and 3.2)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qty</span> <span class="o">@</span> <span class="n">price</span><span class="p">)</span>                   <span class="c1"># the dot product</span>
+</code></pre><div class="outs"><pre class="out-text">710
+710</pre></div></div>
+<div class="md"><p>A <strong>matrix product</strong> is many dot products at once. If each row of a matrix is one customer's basket, then <code>baskets @ price</code> gives one bill per customer.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">baskets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>       <span class="c1"># customer A</span>
+                    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>       <span class="c1"># customer B</span>
+                    <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>      <span class="c1"># customer C</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">baskets</span> <span class="o">@</span> <span class="n">price</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[710 350 180]</pre></div></div>
+<div class="md"><p>The shape rule is the one thing to memorise: <code>(m, n) @ (n, p)</code> gives <code>(m, p)</code>. The <strong>inner</strong> sizes must match (they are what gets multiplied and summed) and the <strong>outer</strong> sizes form the result.</p>
+<pre class="fence" data-lang="text"><code>baskets   (3, 3)      3 customers x 3 items
+price        (3,)     3 items
+result    (3,)        one bill per customer
+</code></pre>
+<p>Now give each item a price at two stores. The price table has shape <code>(3 items, 2 stores)</code>, and the result is a bill for every customer at every store:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">store_price</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">180</span><span class="p">,</span> <span class="mi">190</span><span class="p">],</span>     <span class="c1"># Latte at S1, S3</span>
+                        <span class="p">[</span><span class="mi">140</span><span class="p">,</span> <span class="mi">150</span><span class="p">],</span>     <span class="c1"># Croissant</span>
+                        <span class="p">[</span> <span class="mi">70</span><span class="p">,</span>  <span class="mi">60</span><span class="p">]])</span>    <span class="c1"># Cookie</span>
+<span class="n">bills</span> <span class="o">=</span> <span class="n">baskets</span> <span class="o">@</span> <span class="n">store_price</span>           <span class="c1"># (3, 3) @ (3, 2) -&gt; (3, 2)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bills</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[710 710]
+ [350 360]
+ [180 190]]</pre></div></div>
+<div class="md"><p>When the inner sizes do not line up, the <strong>transpose</strong> <code>.T</code> (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-6">1.6</a>) often fixes it by swapping rows and columns. Remember that <code>@</code> is not the same as <code>*</code>: <code>*</code> multiplies element by element with broadcasting (see <a class="xref" href="/python-libraries/03-numpy-maths-aggregation-and-broadcasting/#s3-5">3.5</a>), while <code>@</code> does sums of products.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">store_price</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">store_price</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">baskets</span> <span class="o">@</span> <span class="n">store_price</span><span class="o">.</span><span class="n">T</span>             <span class="c1"># (3, 3) @ (2, 3): inner sizes 3 and 2 clash</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;ValueError:&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)[:</span><span class="mi">70</span><span class="p">],</span> <span class="s2">&quot;...&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(3, 2) (2, 3)
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with g ...</pre></div></div>
+<h3 id="s4-2">4.2 Solving a system of equations</h3>
+<div class="md"><p>Matrices let you work backwards too. Suppose you lost the price list but kept three receipts:</p>
+<ul>
+<li>2 espressos + 1 cappuccino + 1 croissant = 540</li>
+<li>1 espresso + 2 cappuccinos = 440</li>
+<li>1 espresso + 1 cappuccino + 2 croissants = 560</li>
+</ul>
+<p>Write the quantities as a matrix <code>A</code> and the totals as a vector <code>b</code>. You are looking for the prices <code>x</code> such that <code>A @ x == b</code>. <code>np.linalg.solve</code> finds them.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">540</span><span class="p">,</span> <span class="mi">440</span><span class="p">,</span> <span class="mi">560</span><span class="p">])</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                       <span class="c1"># espresso, cappuccino, croissant</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">x</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>   <span class="c1"># the prices reproduce every receipt</span>
+</code></pre><div class="outs"><pre class="out-text">[120. 160. 140.]</pre></div></div>
+<div class="md"><p>The prices are 120, 160 and 140, which match <code>data/menu.csv</code>. You may also see this written with the <strong>inverse</strong> matrix, <code>np.linalg.inv(A) @ b</code>. It gives the same answer but is slower and less accurate on big problems, so prefer <code>solve</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="o">@</span> <span class="n">b</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[120. 160. 140.]</pre></div></div>
+<div class="md"><p>Not every system has a single answer. If one receipt is just a multiple of another, the information is redundant. The <strong>determinant</strong> (<code>np.linalg.det</code>) is 0 in that case, and <code>solve</code> raises an error.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">A</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>          <span class="c1"># second row is twice the first</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">B</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">300</span><span class="p">,</span> <span class="mi">600</span><span class="p">]))</span>
+<span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;LinAlgError:&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">5.0
+0.0
+LinAlgError: Singular matrix</pre></div></div>
+<h3 id="s4-3">4.3 Norms, distances and eigenvalues</h3>
+<div class="md"><p>The <strong>norm</strong> of a vector is its length. The default <code>np.linalg.norm</code> is the everyday straight-line length (Pythagoras). The norm of a <strong>difference</strong> is the distance between two points, which is how many machine learning methods decide that two rows are "similar".</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])))</span>       <span class="c1"># 5, the classic 3-4-5 triangle</span>
+
+<span class="c1"># daily averages for three stores: [cups of coffee, cups of tea, bakery items]</span>
+<span class="n">s1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">60</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="n">s2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">55</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">26</span><span class="p">])</span>
+<span class="n">s4</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">10</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">s1</span> <span class="o">-</span> <span class="n">s2</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">s1</span> <span class="o">-</span> <span class="n">s4</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">5.0
+7.1 47.2</pre></div></div>
+<div class="md"><p>S1 is much closer to S2 than to S4: their sales mixes look alike. With <code>axis</code> you can measure many rows at once, here the distance of every store from S1:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">profiles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">s1</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">s4</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">profiles</span> <span class="o">-</span> <span class="n">s1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># broadcasting, then one length per row</span>
+</code></pre><div class="outs"><pre class="out-text">[ 0.   7.1 47.2]</pre></div></div>
+<div class="md"><p><strong>Eigenvalues</strong> and <strong>eigenvectors</strong> describe the directions in which a matrix simply stretches things. You will meet them properly in the machine learning stage (they are the engine of PCA); for now it is enough to know where they live. <code>np.linalg.eig</code> returns the stretch factors and the directions.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+              <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eig</span><span class="p">(</span><span class="n">M</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>       <span class="c1"># stretch by 2 along x, shrink by half along y</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vectors</span><span class="p">)</span>      <span class="c1"># the directions, one per column</span>
+</code></pre><div class="outs"><pre class="out-text">[2. +0.j 0.5+0.j]
+[[1.+0.j 0.+0.j]
+ [0.+0.j 1.+0.j]]</pre></div></div>
+<h3 id="s4-4">4.4 Fitting a line with least squares</h3>
+<div class="md"><p>Here is linear algebra doing real work. Does hot weather sell more Cold Brew in Mumbai? We will fit a straight line <code>sales = a * temperature + b</code> through a year of daily data from <code>data/orders.csv</code> and <code>data/weather.csv</code>.</p>
+<p>First, total the Cold Brew quantity per day at the Mumbai store (S3). We turn each timestamp into a day number (0 to 365) and let <code>np.bincount</code> add up the quantities per day. Dates get a full chapter of their own later (<a class="xref" href="/python-libraries/09-dates-and-time-series-in-pandas/">Chapter 9</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+<span class="n">day</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;datetime64[D]&quot;</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">(</span><span class="s2">&quot;2024-01-01&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">qty_all</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="n">is_cold_brew_s3</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S3&quot;</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">raw</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;Cold Brew&quot;</span><span class="p">)</span>
+<span class="n">cold_brew</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">day</span><span class="p">[</span><span class="n">is_cold_brew_s3</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="n">qty_all</span><span class="p">[</span><span class="n">is_cold_brew_s3</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">366</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cold_brew</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">cold_brew</span><span class="p">[:</span><span class="mi">7</span><span class="p">])</span>
+</code></pre><div class="outs"><pre class="out-text">(366,) [ 5.  5.  3.  6.  5. 12.  8.]</pre></div></div>
+<div class="md"><p><code>weights=</code> makes <code>bincount</code> add up the quantities instead of just counting rows. Next, Mumbai's daily temperature (rows 366 to 731 of the weather file, see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-3">2.3</a>):</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">mumbai_t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="mi">2</span><span class="p">)[</span><span class="mi">366</span><span class="p">:</span><span class="mi">732</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mumbai_t</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">mumbai_t</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">mumbai_t</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">(366,) 21.2 34.7</pre></div></div>
+<div class="md"><p>A straight line through 366 points cannot pass through all of them, so there is no exact solution as in <a class="xref" href="/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/#s4-2">4.2</a>. <strong>Least squares</strong> finds the line that makes the squared vertical misses as small as possible. In matrix form we want <code>X @ [a, b] ≈ y</code>, where <code>X</code> has one column of temperatures and one column of 1s (the 1s let the line have an intercept <code>b</code>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">mumbai_t</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">mumbai_t</span><span class="p">)])</span>    <span class="c1"># (366, 2)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">cold_brew</span>                                               <span class="c1"># (366,)</span>
+
+<span class="n">coef</span><span class="p">,</span> <span class="n">residuals</span><span class="p">,</span> <span class="n">rank</span><span class="p">,</span> <span class="n">sv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">coef</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;slope a = </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> cups per °C, intercept b = </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">slope a = 0.84 cups per °C, intercept b = -15.92</pre></div></div>
+<div class="md"><p>The slope is the useful number: on average each extra degree goes with that many more cups of Cold Brew a day. We can use the line to predict, and measure how good it is with <strong>R²</strong> (the share of the day-to-day variation the line explains: 0 is useless, 1 is perfect).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">pred</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">coef</span>
+<span class="n">r2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">((</span><span class="n">y</span> <span class="o">-</span> <span class="n">pred</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="p">((</span><span class="n">y</span> <span class="o">-</span> <span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;R² =&quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">r2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">34</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> °C -&gt; about </span><span class="si">{</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> Cold Brews&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">R² = 0.3
+25 °C -&gt; about 5.1 Cold Brews
+30 °C -&gt; about 9.3 Cold Brews
+34 °C -&gt; about 12.7 Cold Brews</pre></div></div>
+<div class="md"><p>The fit captures a clear trend, but a lot of the daily variation remains unexplained, which is normal for real sales: weekends, holidays and plain chance matter too. <a class="xref" href="/python-libraries/12-scipy-essentials/">Chapter 12</a> measures this temperature and Cold Brew relationship properly with correlation tests (see <a class="xref" href="/python-libraries/12-scipy-essentials/#s12-6">12.6</a>), and the project in <a class="xref" href="/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/">Chapter 13</a> shows why a straight line is not the whole story (see <a class="xref" href="/python-libraries/13-project-analysing-a-year-of-coffee-shop-sales/#s13-9">13.9</a>).</p></div>
+<h3 id="s4-5">4.5 The random Generator and its distributions</h3>
+<div class="md"><p>You met <code>rng = np.random.default_rng(42)</code> in <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-4">1.4</a>. The Generator can draw from many <strong>distributions</strong>: rules that say which values are likely. Picking the right one is half of building a good simulation.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Gives</th>
+<th>Coffee-shop example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rng.integers(lo, hi, size)</code></td>
+<td>whole numbers, all equally likely</td>
+<td>a random table number</td>
+</tr>
+<tr>
+<td><code>rng.random(size)</code></td>
+<td>decimals in [0, 1)</td>
+<td>a probability check</td>
+</tr>
+<tr>
+<td><code>rng.uniform(lo, hi, size)</code></td>
+<td>decimals, all equally likely in a range</td>
+<td>a delivery time between 20 and 40 min</td>
+</tr>
+<tr>
+<td><code>rng.normal(mean, sd, size)</code></td>
+<td>bell curve around a mean</td>
+<td>the weight of a muffin</td>
+</tr>
+<tr>
+<td><code>rng.poisson(lam, size)</code></td>
+<td>counts of events in a time window</td>
+<td>customers arriving per minute</td>
+</tr>
+<tr>
+<td><code>rng.binomial(n, p, size)</code></td>
+<td>successes out of n tries</td>
+<td>how many of 50 customers pay by UPI</td>
+</tr>
+<tr>
+<td><code>rng.exponential(scale, size)</code></td>
+<td>waiting times between events</td>
+<td>minutes until the next customer</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>     <span class="c1"># delivery minutes</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">110</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>      <span class="c1"># muffin grams</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>                <span class="c1"># arrivals in 10 separate minutes</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>            <span class="c1"># UPI payers out of 50, five times</span>
+</code></pre><div class="outs"><pre class="out-text">[35.5 28.8 37.2]
+[114.7 100.2 103.5]
+[2 4 2 0 7 1 2 3 1 2]
+[31 27 28 32 27]</pre></div></div>
+<div class="md"><p>A quick sanity check is to draw many values and compare the sample with what the distribution promises. The mean of a Poisson distribution is <code>lam</code>, and its variance is also <code>lam</code>:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">arrivals</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">100_000</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">arrivals</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">arrivals</span><span class="o">.</span><span class="n">var</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">arrivals</span><span class="p">)[:</span><span class="mi">8</span><span class="p">])</span>        <span class="c1"># how often 0, 1, 2, ... customers arrived</span>
+</code></pre><div class="outs"><pre class="out-text">2.5 2.513
+[ 8239 20570 25590 21390 13351  6610  2753  1045]</pre></div></div>
+<div class="md"><p>The <code>size</code> argument accepts a shape, so one call can fill a whole table, for example 4 stores x 7 days of arrivals (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-4">1.4</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">1 line</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="p">[[</span><span class="mi">60</span><span class="p">],</span> <span class="p">[</span><span class="mi">35</span><span class="p">],</span> <span class="p">[</span><span class="mi">80</span><span class="p">],</span> <span class="p">[</span><span class="mi">45</span><span class="p">]],</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">)))</span>   <span class="c1"># each row has its own rate, by broadcasting</span>
+</code></pre><div class="outs"><pre class="out-text">[[61 72 58 56 66 55 62]
+ [29 45 39 35 41 43 34]
+ [67 72 82 89 83 83 67]
+ [44 55 48 47 57 42 33]]</pre></div></div>
+<h3 id="s4-6">4.6 Shuffling and sampling</h3>
+<div class="md"><p>Data work constantly needs random <strong>orderings</strong> and random <strong>subsets</strong>: shuffling rows before splitting into training and test sets, picking a sample of customers for a survey, or drawing items with given popularities.</p>
+<p><code>rng.permutation</code> returns a shuffled copy; <code>rng.shuffle</code> shuffles in place and returns nothing.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">ids</span><span class="p">))</span>   <span class="c1"># new shuffled array</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>                    <span class="c1"># original untouched</span>
+
+<span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>              <span class="c1"># shuffles ids itself</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[4 9 3 7 5 1 6 2 0 8]
+[0 1 2 3 4 5 6 7 8 9]
+[1 2 3 8 0 9 4 6 5 7]</pre></div></div>
+<div class="md"><p>A common pattern: shuffle <strong>positions</strong>, then use them to index several arrays the same way (fancy indexing, see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-7">2.7</a>). This keeps rows lined up, for example to split data 80/20.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">n</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span> <span class="o">=</span> <span class="n">order</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="mi">8</span><span class="p">:]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[2 9 7 3 0 4 5 6] [8 1]</pre></div></div>
+<div class="md"><p><code>rng.choice</code> samples from an array. By default it samples <strong>with replacement</strong> (the same element can come up twice). Pass <code>replace=False</code> to sample <strong>without replacement</strong>, like drawing raffle tickets from a hat, and <code>p=</code> to give each element its own probability.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">customers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;C0001&quot;</span><span class="p">,</span> <span class="s2">&quot;C0002&quot;</span><span class="p">,</span> <span class="s2">&quot;C0003&quot;</span><span class="p">,</span> <span class="s2">&quot;C0004&quot;</span><span class="p">,</span> <span class="s2">&quot;C0005&quot;</span><span class="p">,</span> <span class="s2">&quot;C0006&quot;</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">customers</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>     <span class="c1"># 3 different survey winners</span>
+
+<span class="n">items</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;Latte&quot;</span><span class="p">,</span> <span class="s2">&quot;Cappuccino&quot;</span><span class="p">,</span> <span class="s2">&quot;Masala Chai&quot;</span><span class="p">,</span> <span class="s2">&quot;Cookie&quot;</span><span class="p">])</span>
+<span class="n">popularity</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>                         <span class="c1"># must add up to 1</span>
+<span class="n">picks</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">popularity</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">picks</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">['C0006' 'C0001' 'C0002']
+(array(['Cappuccino', 'Cookie', 'Latte', 'Masala Chai'], dtype='&lt;U11'), array([299, 105, 406, 190]))</pre></div></div>
+<div class="md"><p>With 1,000 draws the counts land close to 400, 300, 200 and 100. <code>np.unique(..., return_counts=True)</code> returns the distinct values and how often each appears; note it lists them alphabetically.</p></div>
+<h3 id="s4-7">4.7 Monte Carlo simulation</h3>
+<div class="md"><p>A <strong>Monte Carlo</strong> simulation answers a question by random trial: play the situation out many times and look at the results. It is the go-to tool when the maths is hard but the rules are easy to describe.</p></div>
+<h4 id="s4-7-1">4.7.1 Warm-up: estimating π</h4>
+<div class="md"><p>Throw random points into a 1 x 1 square. The fraction that land inside the quarter circle of radius 1 is close to π/4, so four times that fraction estimates π.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">n</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                       <span class="c1"># x and y in [0, 1)</span>
+<span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">pts</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span>           <span class="c1"># x² + y² &lt;= 1</span>
+<span class="n">pi_hat</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">inside</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pi_hat</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;error: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">pi_hat</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">3.141588 error: 0.000005</pre></div></div>
+<div class="md"><p>More points give a better estimate, but slowly: to get one extra correct digit you need about 100 times as many points.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">1_000_000</span><span class="p">]:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;9,</span><span class="si">}</span><span class="s2"> points -&gt; </span><span class="si">{</span><span class="mi">4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">((</span><span class="n">p</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">      100 points -&gt; 3.2400
+   10,000 points -&gt; 3.1132</pre><pre class="out-text">1,000,000 points -&gt; 3.1413</pre></div></div>
+<h4 id="s4-7-2">4.7.2 A morning rush at the counter</h4>
+<div class="md"><p>Now a real question for Brew &amp; Byte. During the 8:00 to 10:00 rush, about 3 customers arrive per minute on average (Poisson, see <a class="xref" href="/python-libraries/04-linear-algebra-and-random-simulation-with-numpy/#s4-5">4.5</a>). One barista serves 3 customers per minute at best. How long does the queue get, and does a second, slower trainee barista (2 more per minute) help?</p>
+<p>The rules per minute: new customers join the queue, then the staff serve as many as they can. We simulate 5,000 mornings <strong>at once</strong>, one per row, and loop only over the 120 minutes.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">9 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">def</span><span class="w"> </span><span class="nf">simulate_rush</span><span class="p">(</span><span class="n">serve_per_min</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">minutes</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">rate</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">queue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_runs</span><span class="p">)</span>
+    <span class="n">longest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_runs</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">minutes</span><span class="p">):</span>
+        <span class="n">queue</span> <span class="o">+=</span> <span class="n">g</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_runs</span><span class="p">)</span>            <span class="c1"># arrivals this minute</span>
+        <span class="n">queue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">queue</span> <span class="o">-</span> <span class="n">serve_per_min</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>     <span class="c1"># served, never below 0</span>
+        <span class="n">longest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">longest</span><span class="p">,</span> <span class="n">queue</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">longest</span>
+</code></pre></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">one</span> <span class="o">=</span> <span class="n">simulate_rush</span><span class="p">(</span><span class="n">serve_per_min</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">two</span> <span class="o">=</span> <span class="n">simulate_rush</span><span class="p">(</span><span class="n">serve_per_min</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">res</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;1 barista&quot;</span><span class="p">,</span> <span class="n">one</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;2 baristas&quot;</span><span class="p">,</span> <span class="n">two</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: average longest queue </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;90th percentile </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">res</span><span class="p">,</span><span class="w"> </span><span class="mi">90</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">, &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;P(queue ever &gt; 10) = </span><span class="si">{</span><span class="p">(</span><span class="n">res</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">1 barista: average longest queue 21.7, 90th percentile 35, P(queue ever &gt; 10) = 0.91
+2 baristas: average longest queue 3.7, 90th percentile 6, P(queue ever &gt; 10) = 0.00</pre></div></div>
+<div class="md"><p>With one barista the service rate only just equals the arrival rate, so random bursts pile up and the queue regularly gets long. Adding the trainee keeps it short almost every morning. Notice how the answer is a <strong>distribution</strong> of outcomes (average, 90th percentile, a probability), not one number: that is the main payoff of simulation.</p></div>
+<h3 id="s4-8">4.8 Reproducibility and seeds</h3>
+<div class="md"><p>A random simulation that gives different numbers every run is hard to debug and impossible to check. A <strong>seed</strong> fixes the starting point of the generator, so the same code gives the same numbers on every machine. That is why the setup cell uses <code>default_rng(42)</code> and <code>simulate_rush</code> takes a <code>seed</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">g1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2024</span><span class="p">)</span>
+<span class="n">g2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2024</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g1</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g2</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>        <span class="c1"># same seed, same numbers</span>
+</code></pre><div class="outs"><pre class="out-text">[24 67  9 21 31]
+[24 67  9 21 31]</pre></div></div>
+<div class="md"><p>A generator keeps moving forward as you draw from it, so the same call twice gives different numbers. Results also depend on <strong>what you drew before</strong>: inserting one extra cell above a simulation changes everything after it. For important results, create a dedicated generator with its own seed right where you need it.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2024</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>         <span class="c1"># continues the stream: different values</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">simulate_rush</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">simulate_rush</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span>   <span class="c1"># own seed inside: always identical</span>
+</code></pre><div class="outs"><pre class="out-text">[24 67  9 21 31]
+[30 90 79 91 99]</pre><pre class="out-text">True</pre></div></div>
+<div class="md"><p>When you run several independent simulations (for example one per store), <code>spawn</code> gives each its own generator whose numbers do not overlap with the others, all from one parent seed:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">parent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">99</span><span class="p">)</span>
+<span class="n">store_rngs</span> <span class="o">=</span> <span class="n">parent</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="mi">60</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">store_rngs</span><span class="p">])</span>      <span class="c1"># one morning&#39;s arrivals per store</span>
+</code></pre><div class="outs"><pre class="out-text">[64, 67, 53, 58]</pre></div></div>
+<div class="md"><p>Choose any seed you like; there is nothing special about 42. What matters is that you choose one and write it down.</p></div>
+<h3 id="s4-9">4.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Using <code>*</code> when you meant a matrix product</td>
+<td>Element-wise result (or broadcast error), not sums of products</td>
+<td>Use <code>@</code> (or <code>np.dot</code>)</td>
+</tr>
+<tr>
+<td>Inner sizes do not match in <code>@</code></td>
+<td><code>ValueError: matmul: Input operand 1 has a mismatch...</code></td>
+<td>Check shapes; <code>(m, n) @ (n, p)</code>. Try <code>.T</code></td>
+</tr>
+<tr>
+<td><code>np.linalg.inv(A) @ b</code> for every system</td>
+<td>Slower and less accurate</td>
+<td><code>np.linalg.solve(A, b)</code></td>
+</tr>
+<tr>
+<td>Forgetting the column of 1s in a line fit</td>
+<td>The line is forced through 0 and the slope is wrong</td>
+<td><code>np.column_stack([x, np.ones_like(x)])</code></td>
+</tr>
+<tr>
+<td><code>rng.choice</code> with <code>p</code> that does not sum to 1</td>
+<td><code>ValueError: probabilities do not sum to 1</code></td>
+<td>Normalise: <code>p = w / w.sum()</code></td>
+</tr>
+<tr>
+<td><code>x = rng.shuffle(x)</code></td>
+<td><code>x</code> becomes <code>None</code>, because <code>shuffle</code> works in place</td>
+<td><code>rng.shuffle(x)</code> alone, or <code>x = rng.permutation(x)</code></td>
+</tr>
+<tr>
+<td>Using <code>np.random.seed</code> / no seed at all</td>
+<td>Results change run to run</td>
+<td><code>rng = np.random.default_rng(seed)</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s4-10">4.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot / matrix product</td>
+<td><code>a @ b</code></td>
+</tr>
+<tr>
+<td>Transpose</td>
+<td><code>m.T</code></td>
+</tr>
+<tr>
+<td>Solve <code>A x = b</code></td>
+<td><code>np.linalg.solve(A, b)</code></td>
+</tr>
+<tr>
+<td>Inverse / determinant</td>
+<td><code>np.linalg.inv(A)</code>, <code>np.linalg.det(A)</code></td>
+</tr>
+<tr>
+<td>Length of a vector / row lengths</td>
+<td><code>np.linalg.norm(v)</code>, <code>np.linalg.norm(m, axis=1)</code></td>
+</tr>
+<tr>
+<td>Eigenvalues and vectors</td>
+<td><code>vals, vecs = np.linalg.eig(M)</code></td>
+</tr>
+<tr>
+<td>Least-squares line fit</td>
+<td><code>coef, *_ = np.linalg.lstsq(np.column_stack([x, np.ones_like(x)]), y)</code></td>
+</tr>
+<tr>
+<td>Seeded generator</td>
+<td><code>rng = np.random.default_rng(42)</code></td>
+</tr>
+<tr>
+<td>Normal / Poisson / binomial</td>
+<td><code>rng.normal(m, sd, n)</code>, <code>rng.poisson(lam, n)</code>, <code>rng.binomial(k, p, n)</code></td>
+</tr>
+<tr>
+<td>Shuffled copy / in place</td>
+<td><code>rng.permutation(a)</code>, <code>rng.shuffle(a)</code></td>
+</tr>
+<tr>
+<td>Sample without replacement</td>
+<td><code>rng.choice(a, size=3, replace=False)</code></td>
+</tr>
+<tr>
+<td>Weighted sample</td>
+<td><code>rng.choice(a, size=100, p=probs)</code></td>
+</tr>
+<tr>
+<td>Count distinct values</td>
+<td><code>np.unique(a, return_counts=True)</code></td>
+</tr>
+<tr>
+<td>Independent child generators</td>
+<td><code>rng.spawn(4)</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s4-11">4.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> A customer buys 2 Lattes, 1 Muffin and 2 Cookies. Using the prices 180, 110 and 70, compute the bill with <code>@</code>. Then compute the bills for the three baskets <code>[[2, 1, 2], [1, 1, 0], [0, 3, 1]]</code> in one expression.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">180</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">70</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span> <span class="o">@</span> <span class="n">p</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">610
+[610 290 400]</pre></div></div>
+<div class="md"><p><strong>2.</strong> Two receipts: "3 Masala Chai + 2 Green Tea = 490" and "1 Masala Chai + 4 Green Tea = 530". Find both prices with <code>np.linalg.solve</code> and check them with <code>assert</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [30]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">A2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+<span class="n">b2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">490</span><span class="p">,</span> <span class="mi">530</span><span class="p">])</span>
+<span class="n">prices2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prices2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">A2</span> <span class="o">@</span> <span class="n">prices2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[ 90. 110.]</pre></div></div>
+<div class="md"><p><strong>3.</strong> Repeat the fit from 4.4 for <strong>Masala Chai</strong> at S3 against Mumbai's temperature. Is the slope positive or negative, and what does that suggest?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [31]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">is_chai</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;S3&quot;</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">raw</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;Masala Chai&quot;</span><span class="p">)</span>
+<span class="n">chai</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">day</span><span class="p">[</span><span class="n">is_chai</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="n">qty_all</span><span class="p">[</span><span class="n">is_chai</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">366</span><span class="p">)</span>
+<span class="n">coef_chai</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">chai</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">coef_chai</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>   <span class="c1"># a negative slope: hot tea sells a little less on hot days</span>
+</code></pre><div class="outs"><pre class="out-text">[-0.196 13.194]</pre></div></div>
+<div class="md"><p><strong>4.</strong> Simulate rolling two dice 100,000 times with <code>rng.integers</code> and estimate the probability that their total is 7. Compare it with the exact answer 6/36.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [32]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">dice</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">p7</span> <span class="o">=</span> <span class="p">(</span><span class="n">dice</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">p7</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="mi">6</span> <span class="o">/</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">0.167 0.1667</pre></div></div>
+<div class="md"><p><strong>5.</strong> Use <code>simulate_rush</code> to find the smallest whole number of customers served per minute (try 3 to 6) for which the chance of the queue ever exceeding 10 is below 5%.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [33]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+    <span class="n">risk</span> <span class="o">=</span> <span class="p">(</span><span class="n">simulate_rush</span><span class="p">(</span><span class="n">serve_per_min</span><span class="o">=</span><span class="n">s</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">risk</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">risk</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;smallest serving rate that works:&quot;</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+        <span class="k">break</span>
+</code></pre><div class="outs"><pre class="out-text">3 0.911
+4 0.052</pre><pre class="out-text">5 0.0
+smallest serving rate that works: 5</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

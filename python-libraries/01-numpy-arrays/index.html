@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>NumPy arrays – Python Libraries for Data Science Chapter 1 | Gradient Atlas</title>
+<meta name="description" content="Python lists can hold anything, which makes them flexible but slow for numbers. NumPy gives you the &lt;strong&gt;array&lt;/strong&gt;: a block of numbers that all…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/01-numpy-arrays/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="NumPy arrays – Python Libraries for Data Science Chapter 1 | Gradient Atlas">
+<meta property="og:description" content="Python lists can hold anything, which makes them flexible but slow for numbers. NumPy gives you the &lt;strong&gt;array&lt;/strong&gt;: a block of numbers that all…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/01-numpy-arrays/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "NumPy arrays", "headline": "NumPy arrays", "description": "Python lists can hold anything, which makes them flexible but slow for numbers. NumPy gives you the <strong>array</strong>: a block of numbers that all…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/01-numpy-arrays/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT18M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "NumPy arrays", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/01-numpy-arrays/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 1</p>
+<h1>NumPy arrays</h1>
+<p class="lead">Python lists can hold anything, which makes them flexible but slow for numbers. NumPy gives you the &lt;strong&gt;array&lt;/strong&gt;: a block of numbers that all share one type, stored side by side in memory. Almost every data library you will meet (pandas, Matplotlib, SciPy, scikit-learn, PyTorch) is built on top of it.</p>
+<article class="body"><div class="md"><p>By the end of this chapter you will be able to create arrays in several ways, read their shape and type, change their shape, and explain why an array is faster than a list.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;NumPy version:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>  <span class="c1"># seeded, so every run gives the same numbers</span>
+</code></pre><div class="outs"><pre class="out-text">NumPy version: 2.5.4</pre></div></div>
+<h3 id="s1-1">1.1 Why not just use lists?</h3>
+<div class="md"><p>A list stores pointers to separate Python objects scattered around memory. To add two lists you need a loop, and every step of that loop is interpreted Python. An array stores raw numbers in one contiguous block, and the loop runs inside compiled C code. You write one expression; NumPy does the looping.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">]</span>
+<span class="n">qty</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+
+<span class="c1"># with lists you need a loop (or a comprehension)</span>
+<span class="n">totals_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">qty</span><span class="p">)]</span>
+
+<span class="c1"># with arrays the maths is element by element automatically</span>
+<span class="n">totals_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">qty</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">totals_list</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">totals_arr</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[240, 160, 540, 200]
+[240 160 540 200]</pre></div></div>
+<div class="md"><p>Both give the same totals, but the array version reads like maths and scales to millions of values. Let's measure the difference on a million numbers.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">11 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">n</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+<span class="n">a_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+<span class="n">a_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">squares_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a_list</span><span class="p">];</span> <span class="n">t_list</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">squares_arr</span> <span class="o">=</span> <span class="n">a_arr</span> <span class="o">*</span> <span class="n">a_arr</span><span class="p">;</span>            <span class="n">t_arr</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+
+<span class="k">assert</span> <span class="n">squares_list</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">squares_arr</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;list: </span><span class="si">{</span><span class="n">t_list</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms   array: </span><span class="si">{</span><span class="n">t_arr</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms   speed-up: </span><span class="si">{</span><span class="n">t_list</span><span class="o">/</span><span class="n">t_arr</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">x&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">list: 52.8 ms   array: 2.3 ms   speed-up: 23x</pre></div></div>
+<div class="md"><p>The exact numbers depend on your machine, but the array is usually tens of times faster. This style of writing whole-array expressions instead of loops is called <strong>vectorisation</strong>, and <a class="xref" href="/python-libraries/03-numpy-maths-aggregation-and-broadcasting/">Chapter 3</a> is all about it.</p></div>
+<h3 id="s1-2">1.2 Creating arrays from data</h3>
+<div class="md"><p><code>np.array()</code> turns a list (or a list of lists) into an array. A list of lists becomes a 2-D array: rows and columns, like a small table.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[3 1 4 1 5]
+[[1 2 3]
+ [4 5 6]]</pre></div></div>
+<div class="md"><p>Every array has a few attributes you will check constantly:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ndim</code></td>
+<td>number of dimensions (axes)</td>
+</tr>
+<tr>
+<td><code>shape</code></td>
+<td>size along each axis, as a tuple</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>total number of elements</td>
+</tr>
+<tr>
+<td><code>dtype</code></td>
+<td>the type shared by every element</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;m&quot;</span><span class="p">,</span> <span class="n">m</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: ndim=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">ndim</span><span class="si">}</span><span class="s2">, shape=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, size=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">, dtype=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">a: ndim=1, shape=(5,), size=5, dtype=int64
+m: ndim=2, shape=(2, 3), size=6, dtype=int64</pre></div></div>
+<div class="md"><p><code>m.shape</code> is <code>(2, 3)</code>: 2 rows and 3 columns. The first number is always axis 0 (rows), the second is axis 1 (columns).</p></div>
+<h3 id="s1-3">1.3 Creating arrays from scratch</h3>
+<div class="md"><p>Often you need an array of a given shape before you have the data. NumPy has a constructor for each common case.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>             <span class="c1"># four 0.0 values</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>         <span class="c1"># 2 rows x 3 columns of 1.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">7</span><span class="p">))</span>      <span class="c1"># every value is 7</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>               <span class="c1"># identity matrix</span>
+</code></pre><div class="outs"><pre class="out-text">[0. 0. 0. 0.]
+[[1. 1. 1.]
+ [1. 1. 1.]]
+[[7 7]
+ [7 7]]
+[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]</pre></div></div>
+<div class="md"><p>For sequences, <code>np.arange</code> works like <code>range</code> but returns an array, and <code>np.linspace</code> gives a fixed <strong>number</strong> of evenly spaced points, including both ends.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>      <span class="c1"># start, stop (excluded), step</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>     <span class="c1"># start, stop (included), how many points</span>
+</code></pre><div class="outs"><pre class="out-text">[0 2 4 6 8]
+[0.   0.25 0.5  0.75 1.  ]</pre></div></div>
+<div class="md"><p>Use <code>arange</code> when you know the step and <code>linspace</code> when you know how many points you want. With fractional steps prefer <code>linspace</code>: floating-point rounding can make <code>arange</code> return one value more or less than you expect.</p></div>
+<h3 id="s1-4">1.4 Random arrays</h3>
+<div class="md"><p>Random numbers are everywhere in data work: simulations, sampling, splitting data. Modern NumPy uses a <strong>Generator</strong> object, which we created in the setup cell as <code>rng</code>. Seeding it means your results are reproducible.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>          <span class="c1"># ten dice rolls (7 is excluded)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>                         <span class="c1"># uniform in [0, 1)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mi">170</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>  <span class="c1"># heights in cm, mean 170, sd 8</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">&quot;UPI&quot;</span><span class="p">,</span> <span class="s2">&quot;Card&quot;</span><span class="p">,</span> <span class="s2">&quot;Cash&quot;</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]))</span>
+</code></pre><div class="outs"><pre class="out-text">[1 5 4 3 3 6 1 5 2 1]
+[0.97562235 0.7611397  0.78606431]
+[169.86559074 163.17564858 177.0351838  176.22233548]
+['Card' 'Card' 'UPI' 'UPI' 'UPI']</pre></div></div>
+<div class="md"><p>You may see <code>np.random.seed(0)</code> and <code>np.random.rand()</code> in older tutorials. That legacy interface still works, but <code>default_rng</code> is the recommended way: it is faster, has better statistical properties and keeps its state in an object you can pass around.</p></div>
+<h3 id="s1-5">1.5 Data types (dtype)</h3>
+<div class="md"><p>All elements of an array share one dtype. NumPy picks one from your data, and you can choose it with <code>dtype=</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>          <span class="c1"># whole numbers -&gt; int64</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>        <span class="c1"># one float makes everything float64</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>      <span class="c1"># bool</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">int64
+float64
+bool
+float32</pre></div></div>
+<div class="md"><p>Because elements share a type, mixing types <strong>upcasts</strong>: one float turns the whole array into floats. Use <code>astype</code> to convert, and remember that converting floats to integers <strong>truncates</strong> (it chops off the decimals rather than rounding).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.9</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>            <span class="c1"># truncation toward zero</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>  <span class="c1"># round first if that is what you mean</span>
+</code></pre><div class="outs"><pre class="out-text">[ 1 -1  2]
+[ 2 -2  2]</pre></div></div>
+<div class="md"><p>Smaller dtypes save memory, which matters for big arrays:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">big64</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">big32</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;float64: </span><span class="si">{</span><span class="n">big64</span><span class="o">.</span><span class="n">nbytes</span><span class="o">/</span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> MB, float32: </span><span class="si">{</span><span class="n">big32</span><span class="o">.</span><span class="n">nbytes</span><span class="o">/</span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> MB&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">float64: 8 MB, float32: 4 MB</pre></div></div>
+<div class="md"><p>Integers can also overflow silently when the type is too small. An <code>int8</code> holds -128 to 127:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">small</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">125</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">small</span> <span class="o">+</span> <span class="mi">10</span><span class="p">)</span>   <span class="c1"># wraps around instead of reaching 130</span>
+</code></pre><div class="outs"><pre class="out-text">[-126 -121]</pre></div></div>
+<h3 id="s1-6">1.6 Reshaping</h3>
+<div class="md"><p><code>reshape</code> gives the same data a new shape. The total number of elements must stay the same. Pass <code>-1</code> for one dimension and NumPy will work it out.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>   <span class="c1"># -1 becomes 6</span>
+</code></pre><div class="outs"><pre class="out-text">[[ 0  1  2  3]
+ [ 4  5  6  7]
+ [ 8  9 10 11]]
+(2, 6)</pre></div></div>
+<div class="md"><p><code>ravel()</code> flattens back to 1-D, and <code>.T</code> transposes (rows become columns).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">[[0 3]
+ [1 4]
+ [2 5]]
+[0 1 2 3 4 5]</pre></div></div>
+<div class="md"><p>You will often need to turn a 1-D array into a single column or a single row, for example before feeding data to scikit-learn in the machine learning stage. <code>np.newaxis</code> (or <code>reshape</code>) adds an axis of length 1:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>   <span class="c1"># column: (3, 1)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>   <span class="c1"># row:    (1, 3)</span>
+</code></pre><div class="outs"><pre class="out-text">(3, 1)
+(1, 3)</pre></div></div>
+<h3 id="s1-7">1.7 Combining and splitting arrays</h3>
+<div class="md"><p><code>np.concatenate</code> joins arrays along an existing axis. <code>np.stack</code> creates a <strong>new</strong> axis, which is handy for turning several 1-D arrays into the columns of a table.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">mon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">12</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">11</span><span class="p">])</span>
+<span class="n">tue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">14</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">16</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">mon</span><span class="p">,</span> <span class="n">tue</span><span class="p">]))</span>         <span class="c1"># one long 1-D array</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">mon</span><span class="p">,</span> <span class="n">tue</span><span class="p">]))</span>               <span class="c1"># 2 rows (one per day)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">mon</span><span class="p">,</span> <span class="n">tue</span><span class="p">]))</span>        <span class="c1"># 2 columns (one per day)</span>
+</code></pre><div class="outs"><pre class="out-text">[12 15 11 14 13 16]
+[[12 15 11]
+ [14 13 16]]
+[[12 14]
+ [15 13]
+ [11 16]]</pre></div></div>
+<div class="md"><p>To go the other way, <code>np.split</code> cuts an array into equal pieces, or at the positions you give it.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">parts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">9</span><span class="p">),</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">]))</span>     <span class="c1"># cut before index 2 and before index 5</span>
+</code></pre><div class="outs"><pre class="out-text">[array([0, 1, 2]), array([3, 4, 5]), array([6, 7, 8])]
+[array([0, 1]), array([2, 3, 4]), array([5, 6, 7, 8])]</pre></div></div>
+<h3 id="s1-8">1.8 Saving and loading arrays</h3>
+<div class="md"><p>NumPy can write arrays to disk in its own binary format (<code>.npy</code>, or <code>.npz</code> for several arrays at once). It keeps the dtype and shape exactly and loads very fast. For data to share with other tools, use CSV with <code>np.savetxt</code>, or better, pandas (<a class="xref" href="/python-libraries/06-loading-selecting-and-filtering-data-with-pandas/">Chapter 6</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="s2">&quot;grid.npy&quot;</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>
+    <span class="n">back</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">back</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">back</span><span class="p">,</span> <span class="n">back</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[0 1 2]
+ [3 4 5]]</pre><pre class="out-text"> int64</pre></div></div>
+<h3 id="s1-9">1.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expecting <code>list * 2</code> to double numbers</td>
+<td>A list repeats itself: <code>[1, 2, 1, 2]</code></td>
+<td>Convert first: <code>np.array(lst) * 2</code></td>
+</tr>
+<tr>
+<td>Mixing strings and numbers in one array</td>
+<td>Everything becomes text (dtype <code>&lt;U...</code>) and maths fails</td>
+<td>Keep one type per array; use pandas for mixed tables</td>
+</tr>
+<tr>
+<td><code>astype(int)</code> to round</td>
+<td>Decimals are truncated, so 1.9 becomes 1</td>
+<td><code>np.round(x).astype(int)</code></td>
+</tr>
+<tr>
+<td>Small integer dtype for large values</td>
+<td>Silent overflow wraps around</td>
+<td>Use <code>int64</code> or <code>float64</code> unless memory is tight</td>
+</tr>
+<tr>
+<td><code>np.arange(0, 1, 0.1)</code> for exact points</td>
+<td>Rounding can add or drop the last point</td>
+<td><code>np.linspace(0, 1, 11)</code></td>
+</tr>
+<tr>
+<td>Reshape with the wrong total size</td>
+<td><code>ValueError: cannot reshape</code></td>
+<td>Check <code>arr.size</code>; use <code>-1</code> for one axis</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s1-10">1.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Array from a list</td>
+<td><code>np.array([1, 2, 3])</code></td>
+</tr>
+<tr>
+<td>Zeros, ones, constant</td>
+<td><code>np.zeros((2, 3))</code>, <code>np.ones(5)</code>, <code>np.full((2, 2), 7)</code></td>
+</tr>
+<tr>
+<td>Range with a step</td>
+<td><code>np.arange(0, 10, 2)</code></td>
+</tr>
+<tr>
+<td>N evenly spaced points</td>
+<td><code>np.linspace(0, 1, 50)</code></td>
+</tr>
+<tr>
+<td>Seeded random generator</td>
+<td><code>rng = np.random.default_rng(42)</code></td>
+</tr>
+<tr>
+<td>Random integers / normal</td>
+<td><code>rng.integers(0, 10, 5)</code>, <code>rng.normal(0, 1, 5)</code></td>
+</tr>
+<tr>
+<td>Shape, dims, size, type</td>
+<td><code>a.shape</code>, <code>a.ndim</code>, <code>a.size</code>, <code>a.dtype</code></td>
+</tr>
+<tr>
+<td>Convert type</td>
+<td><code>a.astype(np.float32)</code></td>
+</tr>
+<tr>
+<td>Reshape (infer one axis)</td>
+<td><code>a.reshape(3, -1)</code></td>
+</tr>
+<tr>
+<td>Flatten / transpose</td>
+<td><code>a.ravel()</code>, <code>a.T</code></td>
+</tr>
+<tr>
+<td>1-D to column</td>
+<td><code>a[:, np.newaxis]</code> or <code>a.reshape(-1, 1)</code></td>
+</tr>
+<tr>
+<td>Join / stack</td>
+<td><code>np.concatenate([a, b])</code>, <code>np.column_stack([a, b])</code></td>
+</tr>
+<tr>
+<td>Save / load</td>
+<td><code>np.save("a.npy", a)</code>, <code>np.load("a.npy")</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s1-11">1.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> Create an array of the 12 monthly sales targets <code>[50, 55, ..., 105]</code> (start at 50, step 5) and reshape it into 4 quarters x 3 months.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">targets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">quarters</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">quarters</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[ 50  55  60]
+ [ 65  70  75]
+ [ 80  85  90]
+ [ 95 100 105]]</pre></div></div>
+<div class="md"><p><strong>2.</strong> Simulate 1,000 rolls of two dice with <code>rng</code> and store them as an array of shape <code>(1000, 2)</code>. Then print the first five rows and the dtype.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">rolls</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rolls</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rolls</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">rolls</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[6 1]
+ [6 5]
+ [2 4]
+ [1 5]
+ [5 3]]
+(1000, 2) int64</pre></div></div>
+<div class="md"><p><strong>3.</strong> You have temperatures <code>[21.7, 22.4, 19.5, 23.5]</code>. Make an integer array that <strong>rounds</strong> them correctly, and check the result with <code>assert</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">temps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">21.7</span><span class="p">,</span> <span class="mf">22.4</span><span class="p">,</span> <span class="mf">19.5</span><span class="p">,</span> <span class="mf">23.5</span><span class="p">])</span>
+<span class="n">rounded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">temps</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rounded</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">rounded</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">==</span> <span class="p">[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">24</span><span class="p">]</span>  <span class="c1"># NumPy rounds .5 to the nearest even number</span>
+</code></pre><div class="outs"><pre class="out-text">[22 22 20 24]</pre></div></div>
+<div class="md"><p>Note the last line: <code>np.round</code> uses "round half to even" (19.5 becomes 20, but 22.5 would become 22). This avoids a bias when you round many values.</p>
+<p><strong>4.</strong> Stack the three arrays <code>height = [160, 172, 181]</code>, <code>weight = [55, 70, 82]</code> and <code>age = [24, 31, 45]</code> into a table with one row per person and one column per measurement. What is its shape?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">160</span><span class="p">,</span> <span class="mi">172</span><span class="p">,</span> <span class="mi">181</span><span class="p">])</span>
+<span class="n">weight</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">82</span><span class="p">])</span>
+<span class="n">age</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">24</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">45</span><span class="p">])</span>
+<span class="n">people</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">height</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">age</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">people</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">people</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (3 people, 3 measurements)</span>
+</code></pre><div class="outs"><pre class="out-text">[[160  55  24]
+ [172  70  31]
+ [181  82  45]]
+(3, 3)</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

@@ -14,7 +14,7 @@ const Metro = {
     sel.innerHTML = `<option value="">Choose a chapter…</option>` + M.chapters.filter(c => inCourse(c.n)).map(c => `<option value="${c.n}">${pad2(c.n)} · ${esc(c.title)}</option>`).join('');
     sel.onchange = () => sel.value ? goC('route-' + sel.value) : this.setRoute(null);
     $('#mapHint').onclick = () => { sel.scrollIntoView({ block: 'center', behavior: 'smooth' }); sel.focus(); try { sel.showPicker(); } catch {} };
-    $('#clearRoute').onclick = $('#mapClear').onclick = () => { this.setRoute(null); history.replaceState(history.state, '', toPath(C.id === 'ml' ? 'route-ml' : 'py/route')); };
+    $('#clearRoute').onclick = $('#mapClear').onclick = () => { this.setRoute(null); history.replaceState(history.state, '', toPath(C.id === 'ml' ? 'route-ml' : C.pfx + 'route')); };
     // interchange strength: incoming refs from other parts
     this.xin = {};
     for (const a in G.deps) for (const b in G.deps[a]) if (partOf[+a] !== partOf[+b]) this.xin[b] = (this.xin[b] || 0) + G.deps[a][b];

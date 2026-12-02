@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XEG5R5YZ7V"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XEG5R5YZ7V', { send_page_view: false });
+(function () {
+  // one page_view per address; js/router.js fires 'pageview' after each in-app navigation
+  var last = null;
+  function track() {
+    setTimeout(function () {
+      var here = location.pathname + location.search;
+      if (here === last) return; last = here;
+      gtag('event', 'page_view', { page_title: document.title, page_location: location.href, page_path: here });
+    }, 300);
+  }
+  window.addEventListener('pageview', track);
+  window.addEventListener('load', track);
+})();
+</script>
+<!-- seo:start  written by tools/build_seo.py -->
+<title>NumPy maths, aggregation and broadcasting – Python Libraries for Data Science Chapter 3 | Gradient Atlas</title>
+<meta name="description" content="&lt;a class=&quot;xref&quot; href=&quot;#libs/ch1&quot;&gt;Chapter 1&lt;/a&gt; showed that &lt;code&gt;np.array(prices) * np.array(qty)&lt;/code&gt; multiplies element by element. This chapter…">
+<link rel="canonical" href="https://gradient-atlas.chandrima-das.com/python-libraries/03-numpy-maths-aggregation-and-broadcasting/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gradient Atlas">
+<meta property="og:title" content="NumPy maths, aggregation and broadcasting – Python Libraries for Data Science Chapter 3 | Gradient Atlas">
+<meta property="og:description" content="&lt;a class=&quot;xref&quot; href=&quot;#libs/ch1&quot;&gt;Chapter 1&lt;/a&gt; showed that &lt;code&gt;np.array(prices) * np.array(qty)&lt;/code&gt; multiplies element by element. This chapter…">
+<meta property="og:url" content="https://gradient-atlas.chandrima-das.com/python-libraries/03-numpy-maths-aggregation-and-broadcasting/">
+<meta property="og:image" content="https://gradient-atlas.chandrima-das.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "NumPy maths, aggregation and broadcasting", "headline": "NumPy maths, aggregation and broadcasting", "description": "<a class=\"xref\" href=\"#libs/ch1\">Chapter 1</a> showed that <code>np.array(prices) * np.array(qty)</code> multiplies element by element. This chapter…", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/03-numpy-maths-aggregation-and-broadcasting/", "learningResourceType": "Course chapter", "inLanguage": "en", "isAccessibleForFree": true, "timeRequired": "PT27M", "publisher": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}, "isPartOf": {"@type": "Course", "name": "Python Libraries for Data Science", "url": "https://gradient-atlas.chandrima-das.com/python-libraries/", "provider": {"@type": "Organization", "name": "Gradient Atlas", "url": "https://gradient-atlas.chandrima-das.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Gradient Atlas", "item": "https://gradient-atlas.chandrima-das.com/"}, {"@type": "ListItem", "position": 2, "name": "Data science roadmap", "item": "https://gradient-atlas.chandrima-das.com/data-science-roadmap/"}, {"@type": "ListItem", "position": 3, "name": "Python Libraries for Data Science", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/"}, {"@type": "ListItem", "position": 4, "name": "NumPy maths, aggregation and broadcasting", "item": "https://gradient-atlas.chandrima-das.com/python-libraries/03-numpy-maths-aggregation-and-broadcasting/"}]}]}</script>
+<!-- seo:end -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2563eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>try { const t = JSON.parse(localStorage.getItem('s2s2.theme')); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/metro.css">
+<link rel="stylesheet" href="/css/path.css">
+<link rel="stylesheet" href="/css/console.css">
+<link rel="stylesheet" href="/css/recall.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/tour.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/static.css">
+<script src="/js/mathjax-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/" aria-label="Gradient Atlas, ML Materials — home"><span class="glyph"></span><span class="bt"><b>Gradient Atlas</b><small>ML Materials</small></span></a>
+  <form class="repl" id="repl" autocomplete="off">
+    <div class="repl-in"><span class="ps" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="cmd" type="text" spellcheck="false" aria-label="Search" placeholder="Type what you want to search"><button class="run" type="submit">Search</button></div>
+    <div class="suggest" id="suggest" hidden></div>
+  </form>
+  <button class="icon-btn" id="tourBtn" type="button" aria-label="Take the guided tour" title="Take the tour" style="font-family:var(--f-mono);font-weight:600">?</button>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<nav class="rail" aria-label="Views">
+  <a href="/" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Home</a>
+  <a href="/data-science-roadmap/" data-v="metro"><svg viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h5l4-6"/><circle cx="3" cy="6" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="3" cy="18" r="1.5"/></svg>Route</a>
+  <a href="/search/" data-v="console"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/machine-learning/recall/" data-v="recall"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="m7.5 14 2 2 4-4.5"/></svg>Recall<span class="due" id="dueBadge" hidden></span></a>
+</nav>
+
+<!-- each view's markup lives in views/*.html; js/main.js loads them into this element.
+     What sits inside it now is for search engines and readers without JavaScript. On the other pages
+     tools/build_seo.py swaps it for that page's text, and #seo blocks with data-key stay under the view. -->
+<main class="stage">
+<!-- page:start -->
+<section class="sdoc" id="seo">
+<p class="crumb"><a href="/data-science-roadmap/">Data science roadmap</a> › <a href="/python-libraries/">Python Libraries for Data Science</a> › Chapter 3</p>
+<h1>NumPy maths, aggregation and broadcasting</h1>
+<p class="lead">&lt;a class=&quot;xref&quot; href=&quot;#libs/ch1&quot;&gt;Chapter 1&lt;/a&gt; showed that &lt;code&gt;np.array(prices) * np.array(qty)&lt;/code&gt; multiplies element by element. This chapter turns that idea into a habit. You will do maths on whole arrays at once, summarise them with totals, averages and percentiles, deal with missing values, and combine arrays of different shapes through &lt;strong&gt;broadcasting&lt;/strong&gt;.</p>
+<article class="body"><div class="md"><p>By the end you will be able to replace most number-crunching loops with one-line array expressions, choose the right <code>axis</code> for a summary, and standardise the columns of a real dataset. It builds on <a class="xref" href="/python-libraries/01-numpy-arrays/">Chapter 1</a> (shapes and dtypes) and <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/">Chapter 2</a> (slicing and boolean masks).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [1]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="s3-1">3.1 Element-wise maths and ufuncs</h3>
+<div class="md"><p>Arithmetic operators on arrays work <strong>element by element</strong>: the first element with the first, the second with the second, and so on. A number on one side is applied to every element. No loop needed.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [2]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">price</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">200</span><span class="p">])</span>
+<span class="n">qty</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">price</span> <span class="o">*</span> <span class="n">qty</span><span class="p">)</span>          <span class="c1"># line totals</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price</span> <span class="o">*</span> <span class="mf">1.18</span><span class="p">)</span>         <span class="c1"># add 18% tax to every price</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">price</span> <span class="o">//</span> <span class="mi">100</span><span class="p">,</span> <span class="n">price</span> <span class="o">%</span> <span class="mi">100</span><span class="p">)</span>   <span class="c1"># whole hundreds and remainder</span>
+</code></pre><div class="outs"><pre class="out-text">[240 160 540 200]
+[141.6 188.8 212.4 236. ]
+[1 1 1 2] [20 60 80  0]</pre></div></div>
+<div class="md"><p>Behind the operators sit <strong>ufuncs</strong> ("universal functions"): fast compiled functions that run on every element. <code>+</code> is really <code>np.add</code>, <code>*</code> is <code>np.multiply</code>. NumPy also has ufuncs for rounding, roots, logs, exponentials and more.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [3]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">])))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.345</span><span class="p">,</span> <span class="mf">7.891</span><span class="p">]),</span> <span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])))</span>
+</code></pre><div class="outs"><pre class="out-text">[1. 2. 3. 4.]
+[1. 2. 3.]
+[2.3 7.9]
+[3 5 1]</pre></div></div>
+<div class="md"><p>Two-array ufuncs such as <code>np.maximum</code> compare element by element. They are different from <code>max</code>, which summarises a whole array (see <a class="xref" href="/python-libraries/03-numpy-maths-aggregation-and-broadcasting/#s3-2">3.2</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [4]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">yesterday</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">40</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">38</span><span class="p">])</span>
+<span class="n">today</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">45</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">41</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">yesterday</span><span class="p">,</span> <span class="n">today</span><span class="p">))</span>   <span class="c1"># the better day, store by store</span>
+</code></pre><div class="outs"><pre class="out-text">[45 55 41]</pre></div></div>
+<h3 id="s3-2">3.2 Aggregations: one number from many</h3>
+<div class="md"><p>An <strong>aggregation</strong> reduces many values to one: a total, an average, a spread. They are the first thing you compute when you meet new data. Every aggregation is available as a function (<code>np.sum(a)</code>) and as a method (<code>a.sum()</code>).</p>
+<p>Let's load the daily Pune temperatures from <code>data/weather.csv</code>, as in <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-3">2.3</a>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [5]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">weather</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/weather.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>          <span class="c1"># 1098 rows, 2 columns: temp_c and rain_mm</span>
+
+<span class="n">pune_t</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[:</span><span class="mi">366</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>     <span class="c1"># Pune is the first block of 366 days</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pune_t</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">pune_t</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">pune_t</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">pune_t</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">(1098, 2)
+18.7 32.1 25.97 3.08</pre></div></div>
+<div class="md"><p><code>std</code> is the <strong>standard deviation</strong>: roughly the typical distance of a value from the mean. A small std means the values sit close together.</p>
+<p><strong>Percentiles</strong> say where a value falls in the sorted data. The 50th percentile is the median, half the values are below it. The 10th and 90th percentiles give a sense of the usual range without being thrown off by a few extreme days.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [6]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">pune_t</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">pune_t</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">90</span><span class="p">]))</span>
+</code></pre><div class="outs"><pre class="out-text">26.05
+[22.   26.05 30.  ]</pre></div></div>
+<div class="md"><p>A <strong>cumulative</strong> sum keeps a running total. With daily rain it answers "how much rain had fallen by day N?".</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [7]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">pune_rain</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[:</span><span class="mi">366</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">running</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">pune_rain</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">running</span><span class="p">[[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">151</span><span class="p">,</span> <span class="mi">273</span><span class="p">,</span> <span class="mi">365</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>   <span class="c1"># end of Jan, May, Sep, Dec</span>
+</code></pre><div class="outs"><pre class="out-text">[   5.   71. 1542. 1551.]</pre></div></div>
+<div class="md"><p>The running total barely moves until the end of May, then climbs fast through the monsoon months, and flattens again after September.</p></div>
+<h3 id="s3-3">3.3 The axis argument</h3>
+<div class="md"><p>On a 2-D array an aggregation can work in three ways: over everything, down the rows, or across the columns. You choose with <code>axis</code>.</p>
+<ul>
+<li><code>axis=0</code> <strong>collapses the rows</strong>: you get one result per column.</li>
+<li><code>axis=1</code> <strong>collapses the columns</strong>: you get one result per row.</li>
+<li>no axis: one result for the whole array.</li>
+</ul>
+<p>A good way to remember it: the axis you name is the one that <strong>disappears</strong> from the shape.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [8]</span><span class="cell-lines">8 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">sales</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span>      <span class="c1"># store S1: Espresso, Latte, Chai, Cookie</span>
+                  <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">15</span><span class="p">],</span>      <span class="c1"># store S2</span>
+                  <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">]])</span>     <span class="c1"># store S3</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>            <span class="c1"># everything: one number</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>      <span class="c1"># per item (column), shape (4,)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>      <span class="c1"># per store (row), shape (3,)</span>
+</code></pre><div class="outs"><pre class="out-text">(3, 4)
+355
+[ 95 155  40  65]
+[107 108 140]</pre></div></div>
+<div class="md"><p>Here is the same idea drawn out:</p>
+<pre class="fence" data-lang="text"><code>             Espresso Latte Chai Cookie      sum(axis=1)
+S1              30     45    12    20    -&gt;     107
+S2              25     50    18    15    -&gt;     108
+S3              40     60    10    30    -&gt;     140
+                 |      |     |     |
+sum(axis=0)     95    155    40    65
+</code></pre>
+<p>The real weather table works the same way. Reshaped as cities x days (as in <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-3">2.3</a>), <code>axis=1</code> gives one value per city.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [9]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">temp</span> <span class="o">=</span> <span class="n">weather</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">366</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>        <span class="c1"># Pune, Mumbai, Bengaluru</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">temp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[:</span><span class="mi">5</span><span class="p">])</span>              <span class="c1"># hottest city&#39;s value on each of the first 5 days</span>
+</code></pre><div class="outs"><pre class="out-text">[25.97 27.99 24.08]
+[24.  25.8 26.8 22.1 24.7]</pre></div></div>
+<div class="md"><p><code>argmax</code> takes an axis too, so <code>temp.argmax(axis=0)</code> tells you <strong>which</strong> city was hottest each day (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-8">2.8</a>).</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [10]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">hottest_city</span> <span class="o">=</span> <span class="n">temp</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">hottest_city</span><span class="p">))</span>    <span class="c1"># how many days each city (0, 1, 2) was the hottest</span>
+</code></pre><div class="outs"><pre class="out-text">[ 57 300   9]</pre></div></div>
+<div class="md"><p><code>np.bincount</code> counts how often each whole number 0, 1, 2, ... appears, which is a quick way to tally category codes.</p></div>
+<h3 id="s3-4">3.4 Missing values: NaN</h3>
+<div class="md"><p>Real data has gaps. In a float array a missing value is stored as <code>np.nan</code> ("not a number"). NaN is contagious: any maths that touches it gives NaN, so one gap ruins a plain <code>sum</code> or <code>mean</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [11]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">readings</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">22.5</span><span class="p">,</span> <span class="mf">23.1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">24.0</span><span class="p">,</span> <span class="mf">22.8</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">readings</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">readings</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">nan
+nan</pre></div></div>
+<div class="md"><p>Every common aggregation has a <code>nan</code> twin that skips missing values: <code>np.nansum</code>, <code>np.nanmean</code>, <code>np.nanmin</code>, <code>np.nanmax</code>, <code>np.nanstd</code>, <code>np.nanpercentile</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [12]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">readings</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot;missing&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">23.1
+24.0
+1 missing</pre></div></div>
+<div class="md"><p>NaN is not even equal to itself, so <code>readings == np.nan</code> is always <code>False</code>. Always test with <code>np.isnan</code>. To fill the gaps instead of skipping them, combine <code>np.isnan</code> with mask assignment (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-6">2.6</a>):</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [13]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="n">readings</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>                  <span class="c1"># never finds anything</span>
+
+<span class="n">filled</span> <span class="o">=</span> <span class="n">readings</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">filled</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">filled</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">readings</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[False False False False False]
+[22.5 23.1 23.1 24.  22.8]</pre></div></div>
+<div class="md"><p>pandas handles missing values even more conveniently, and <a class="xref" href="/python-libraries/07-cleaning-data-with-pandas/">Chapter 7</a> covers cleaning them in depth.</p></div>
+<h3 id="s3-5">3.5 Broadcasting</h3>
+<div class="md"><p>So far we have combined arrays of the <strong>same</strong> shape, or an array with a single number. <strong>Broadcasting</strong> is the rule that lets NumPy combine arrays of <strong>different</strong> shapes, as long as they are compatible. You already used it: <code>price * 1.18</code> broadcasts the single number to every element.</p>
+<p>NumPy compares the shapes <strong>from the right</strong>, one axis at a time. Two sizes are compatible when they are <strong>equal</strong>, or when <strong>one of them is 1</strong>. A missing axis on the left counts as 1. Size-1 axes are then stretched (without copying data) to match the other array.</p>
+<p>Take item prices, one per column of <code>sales</code> from 3.3:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [14]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">item_price</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">70</span><span class="p">])</span>   <span class="c1"># Espresso, Latte, Chai, Cookie</span>
+<span class="n">revenue</span> <span class="o">=</span> <span class="n">sales</span> <span class="o">*</span> <span class="n">item_price</span>                <span class="c1"># (3, 4) * (4,)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">revenue</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[ 3600  8100  1080  1400]
+ [ 3000  9000  1620  1050]
+ [ 4800 10800   900  2100]]</pre></div></div>
+<div class="md"><p>Here is what happened to the shapes:</p>
+<pre class="fence" data-lang="text"><code>sales        (3, 4)
+item_price      (4,)   -&gt; treated as (1, 4) -&gt; stretched to (3, 4)
+result       (3, 4)
+
+   30 45 12 20       120 180 90 70
+   25 50 18 15   *   120 180 90 70     (the same row, reused 3 times)
+   40 60 10 30       120 180 90 70
+</code></pre>
+<p>To work per <strong>row</strong> instead, the small array must be a column of shape <code>(3, 1)</code>. Say each store has a different discount:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [15]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">discount</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">])</span>           <span class="c1"># S1, S2, S3</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">revenue</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">discount</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span>    <span class="c1"># (3, 4) * (3, 1)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">[[ 3600.  8100.  1080.  1400.]
+ [ 2700.  8100.  1458.   945.]
+ [ 4560. 10260.   855.  1995.]]</pre></div></div>
+<div class="md"><pre class="fence" data-lang="text"><code>revenue      (3, 4)
+discount     (3, 1)  -&gt; column stretched across 4 items -&gt; (3, 4)
+</code></pre>
+<p>If the shapes do not fit, NumPy refuses rather than guessing. A <code>(3,)</code> array next to <code>(3, 4)</code> lines up 3 against 4 on the right, which fails:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [16]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">revenue</span> <span class="o">*</span> <span class="n">discount</span>            <span class="c1"># (3, 4) * (3,)</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;ValueError:&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">ValueError: operands could not be broadcast together with shapes (3,4) (3,)</pre></div></div>
+<div class="md"><p>The fix is the one above: add an axis with <code>[:, np.newaxis]</code> (see <a class="xref" href="/python-libraries/01-numpy-arrays/#s1-6">1.6</a>). An aggregation with <code>keepdims=True</code> keeps the collapsed axis as size 1, so its result broadcasts straight back against the original. This is how you compare each value with its own row's mean:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [17]</span><span class="cell-lines">4 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">city_mean</span> <span class="o">=</span> <span class="n">temp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>    <span class="c1"># shape (3, 1)</span>
+<span class="n">diff</span> <span class="o">=</span> <span class="n">temp</span> <span class="o">-</span> <span class="n">city_mean</span>                         <span class="c1"># (3, 366) - (3, 1)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">city_mean</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">diff</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">diff</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>                      <span class="c1"># first 4 days vs each city&#39;s own average</span>
+</code></pre><div class="outs"><pre class="out-text">(3, 1) (3, 366)
+[[-2.6 -6.3 -2.3 -5.6]
+ [-4.  -2.2 -1.2 -5.9]
+ [-3.3 -3.1 -1.3 -2.7]]</pre></div></div>
+<div class="md"><p>Broadcasting also builds whole tables from two 1-D arrays. A column times a row gives every combination:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [18]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">cups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>     <span class="c1"># 1..4 cups, shape (4, 1)</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">180</span><span class="p">])</span>        <span class="c1"># shape (3,)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cups</span> <span class="o">*</span> <span class="n">prices</span><span class="p">)</span>                      <span class="c1"># (4, 3) price table</span>
+</code></pre><div class="outs"><pre class="out-text">[[120 160 180]
+ [240 320 360]
+ [360 480 540]
+ [480 640 720]]</pre></div></div>
+<h3 id="s3-6">3.6 Vectorising a loop</h3>
+<div class="md"><p><strong>Vectorising</strong> means replacing a Python loop over elements with one array expression. The code gets shorter and usually much faster. The recipe: turn each <code>if</code> into a mask or <code>np.where</code> (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-6">2.6</a>), and each running variable into an aggregation.</p>
+<p>Let's take every order line from <code>data/orders.csv</code> (53,000 rows). The rule: a line with 3 or more items gets a 10% discount. Here is the loop version first.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [19]</span><span class="cell-lines">12 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">lines</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;data/orders.csv&quot;</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">usecols</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>
+<span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">lines</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lines</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bill_loop</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span><span class="p">):</span>
+    <span class="n">totals</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">q</span> <span class="o">*</span> <span class="n">p</span>
+        <span class="k">if</span> <span class="n">q</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="n">t</span> <span class="o">*</span> <span class="mf">0.9</span>
+        <span class="n">totals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">totals</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">(53203, 2)</pre></div></div>
+<div class="md"><p>And the vectorised version, which is a single line:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [20]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">def</span><span class="w"> </span><span class="nf">bill_vec</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">qty</span> <span class="o">*</span> <span class="n">unit_price</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">qty</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+</code></pre></div>
+<div class="md"><p>Now check that both give the same answer and time them.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [21]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">a</span> <span class="o">=</span> <span class="n">bill_loop</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span><span class="p">);</span> <span class="n">t_loop</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">();</span> <span class="n">b</span> <span class="o">=</span> <span class="n">bill_vec</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span> <span class="n">unit_price</span><span class="p">);</span>  <span class="n">t_vec</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;total revenue: </span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;loop: </span><span class="si">{</span><span class="n">t_loop</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms   vectorised: </span><span class="si">{</span><span class="n">t_vec</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms   speed-up: </span><span class="si">{</span><span class="n">t_loop</span><span class="o">/</span><span class="n">t_vec</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">x&quot;</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">total revenue: 9,599,840
+loop: 9.2 ms   vectorised: 0.38 ms   speed-up: 24x</pre></div></div>
+<div class="md"><p>The <code>assert</code> proves the two versions agree, so the speed-up is free. Always keep a check like this when you rewrite a loop: a fast wrong answer is no use. Exact timings depend on your machine.</p></div>
+<h3 id="s3-7">3.7 Comparisons, any, all and isclose</h3>
+<div class="md"><p>Comparison operators give boolean arrays (see <a class="xref" href="/python-libraries/02-numpy-indexing-and-views/#s2-5">2.5</a>). Two aggregations summarise them: <code>any</code> asks "is at least one <code>True</code>?" and <code>all</code> asks "are they all <code>True</code>?". Both accept <code>axis</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [22]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">((</span><span class="n">pune_t</span> <span class="o">&gt;</span> <span class="mi">32</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>          <span class="c1"># was Pune ever above 32 °C?</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">pune_t</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>          <span class="c1"># was every day above 10 °C?</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">temp</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>      <span class="c1"># per city: any day above 30 °C?</span>
+</code></pre><div class="outs"><pre class="out-text">True
+True
+[ True  True  True]</pre></div></div>
+<div class="md"><p>Comparing floats with <code>==</code> is risky, because decimals are stored in binary and tiny rounding errors creep in.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [23]</span><span class="cell-lines">2 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="nb">print</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span> <span class="o">==</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span><span class="p">)</span>
+</code></pre><div class="outs"><pre class="out-text">False
+0.30000000000000004</pre></div></div>
+<div class="md"><p><code>np.isclose</code> compares with a small tolerance, element by element. <code>np.allclose</code> is the "all" version that returns one <code>True</code> or <code>False</code>, which is what you want inside an <code>assert</code>.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [24]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.5000001</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">[False  True False]
+[ True  True  True]
+True</pre></div></div>
+<div class="md"><p>For integer arrays exact equality is fine, and <code>np.array_equal(a, b)</code> checks both shape and values in one go.</p></div>
+<h3 id="s3-8">3.8 Worked example: standardising columns with z-scores</h3>
+<div class="md"><p>Temperature (around 25 °C) and rainfall (0 to dozens of mm) live on very different scales, so it is hard to say whether a day was "more unusual" in heat or in rain. <strong>Standardising</strong> puts every column on the same scale: subtract the column mean, then divide by the column standard deviation. The result is a <strong>z-score</strong>: 0 means average, +2 means two standard deviations above average. Machine learning models in the next stage of the pathway often expect inputs scaled like this.</p>
+<p>With <code>axis=0</code> and broadcasting this takes two lines, for any number of columns.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [25]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">X</span> <span class="o">=</span> <span class="n">weather</span>                                 <span class="c1"># (1098, 2): temp_c, rain_mm</span>
+<span class="n">mu</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                         <span class="c1"># (2,)  one mean per column</span>
+<span class="n">sigma</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                       <span class="c1"># (2,)  one std per column</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>                        <span class="c1"># (1098, 2) - (2,) -&gt; broadcast down the rows</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">mu</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigma</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Z</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">[26.01  4.2 ] [3.58 9.05]
+[[-0.73 -0.46]
+ [-1.76 -0.46]
+ [-0.65 -0.46]]</pre></div></div>
+<div class="md"><p>Each column of <code>Z</code> should now have mean 0 and standard deviation 1. Floating-point arithmetic leaves the mean at something like <code>1e-16</code> rather than exactly 0, which is why we check with <code>np.allclose</code>:</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [26]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">Z</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">Z</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">[ 1.73510265e-15 -8.15478023e-16] [1. 1.]</pre></div></div>
+<div class="md"><p>Now the two columns can be compared. Which day was the most extreme for rain, and how unusual was it?</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [27]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="n">wettest</span> <span class="o">=</span> <span class="n">Z</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;row&quot;</span><span class="p">,</span> <span class="n">wettest</span><span class="p">,</span> <span class="s2">&quot;rain z-score:&quot;</span><span class="p">,</span> <span class="n">Z</span><span class="p">[</span><span class="n">wettest</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">&quot;-&gt;&quot;</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="n">wettest</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;mm&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;days with |z| &gt; 3 for rain:&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Z</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre><div class="outs"><pre class="out-text">row 993 rain z-score: 6.9 -&gt; 66.3 mm
+days with |z| &gt; 3 for rain: 27</pre></div></div>
+<div class="md"><p>A z-score above 3 is a common rule of thumb for "unusual". Note that NumPy's <code>std</code> divides by <code>n</code> by default; pandas divides by <code>n - 1</code>. Pass <code>ddof=1</code> to NumPy if you need the pandas result (<a class="xref" href="/python-libraries/05-pandas-series-and-dataframes/">Chapter 5</a>).</p></div>
+<h3 id="s3-9">3.9 Common mistakes</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixing up <code>axis=0</code> and <code>axis=1</code></td>
+<td>You get one value per row when you wanted one per column</td>
+<td>Remember: the named axis disappears. <code>axis=0</code> gives one result per column</td>
+</tr>
+<tr>
+<td><code>mean</code> on data with NaN</td>
+<td>Result is <code>nan</code></td>
+<td>Use <code>np.nanmean</code> (and the other <code>nan</code> functions)</td>
+</tr>
+<tr>
+<td>Testing <code>a == np.nan</code></td>
+<td>Always <code>False</code>, even for missing values</td>
+<td><code>np.isnan(a)</code></td>
+</tr>
+<tr>
+<td>Subtracting row results without <code>keepdims</code></td>
+<td><code>ValueError: operands could not be broadcast</code> for <code>(3, 366) - (3,)</code></td>
+<td><code>a.mean(axis=1, keepdims=True)</code> or <code>[:, np.newaxis]</code></td>
+</tr>
+<tr>
+<td>Comparing floats with <code>==</code></td>
+<td><code>0.1 + 0.2 == 0.3</code> is <code>False</code></td>
+<td><code>np.isclose</code>, or <code>np.allclose</code> in an assert</td>
+</tr>
+<tr>
+<td>Using <code>max(a, b)</code> for two arrays</td>
+<td>Error or wrong result</td>
+<td><code>np.maximum(a, b)</code> for element-wise; <code>a.max()</code> for a summary</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s3-10">3.10 Cheat sheet</h3>
+<div class="md"><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Element-wise maths</td>
+<td><code>a * b</code>, <code>a + 1</code>, <code>np.sqrt(a)</code>, <code>np.log(a)</code></td>
+</tr>
+<tr>
+<td>Element-wise max of two arrays</td>
+<td><code>np.maximum(a, b)</code></td>
+</tr>
+<tr>
+<td>Total, mean, spread</td>
+<td><code>a.sum()</code>, <code>a.mean()</code>, <code>a.std()</code></td>
+</tr>
+<tr>
+<td>Median and percentiles</td>
+<td><code>np.median(a)</code>, <code>np.percentile(a, [10, 90])</code></td>
+</tr>
+<tr>
+<td>Running total</td>
+<td><code>np.cumsum(a)</code></td>
+</tr>
+<tr>
+<td>One result per column / per row</td>
+<td><code>m.sum(axis=0)</code>, <code>m.sum(axis=1)</code></td>
+</tr>
+<tr>
+<td>Keep the axis for broadcasting</td>
+<td><code>m.mean(axis=1, keepdims=True)</code></td>
+</tr>
+<tr>
+<td>Ignore NaN</td>
+<td><code>np.nanmean(a)</code>, <code>np.nansum(a)</code></td>
+</tr>
+<tr>
+<td>Find NaN</td>
+<td><code>np.isnan(a)</code></td>
+</tr>
+<tr>
+<td>Make a column for broadcasting</td>
+<td><code>v[:, np.newaxis]</code></td>
+</tr>
+<tr>
+<td>Any / all true</td>
+<td><code>(a &gt; 0).any()</code>, <code>(a &gt; 0).all(axis=1)</code></td>
+</tr>
+<tr>
+<td>Float comparison</td>
+<td><code>np.isclose(a, b)</code>, <code>np.allclose(a, b)</code></td>
+</tr>
+<tr>
+<td>Count category codes</td>
+<td><code>np.bincount(codes)</code></td>
+</tr>
+<tr>
+<td>Z-scores per column</td>
+<td><code>(X - X.mean(axis=0)) / X.std(axis=0)</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="s3-11">3.11 Exercises</h3>
+<div class="md"><p><strong>1.</strong> Using <code>sales</code> and <code>item_price</code> from 3.3 and <a class="xref" href="/python-libraries/03-numpy-maths-aggregation-and-broadcasting/#s3-5">3.5</a>, compute the total revenue of each store and the name of the store with the highest revenue.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [28]</span><span class="cell-lines">5 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">stores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;S1&quot;</span><span class="p">,</span> <span class="s2">&quot;S2&quot;</span><span class="p">,</span> <span class="s2">&quot;S3&quot;</span><span class="p">])</span>
+<span class="n">store_revenue</span> <span class="o">=</span> <span class="p">(</span><span class="n">sales</span> <span class="o">*</span> <span class="n">item_price</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_revenue</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stores</span><span class="p">[</span><span class="n">store_revenue</span><span class="o">.</span><span class="n">argmax</span><span class="p">()])</span>
+</code></pre><div class="outs"><pre class="out-text">[14180 14670 18600]
+S3</pre></div></div>
+<div class="md"><p><strong>2.</strong> Using <code>temp</code> (cities x days) from 3.3, compute each city's temperature range (max minus min) in one expression, and print the 25th and 75th percentile for each city.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [29]</span><span class="cell-lines">3 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">temp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">temp</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">temp</span><span class="p">,</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">75</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># rows: 25th, 75th; columns: cities</span>
+</code></pre><div class="outs"><pre class="out-text">[13.4 13.5 15.1]
+[[23.4 25.5 21.3]
+ [28.3 30.6 26.9]]</pre></div></div>
+<div class="md"><p><strong>3.</strong> Rewrite this loop as one vectorised line and prove with <code>assert</code> that the results match: for each daily rainfall in <code>pune_rain</code>, the "umbrella score" is <code>0</code> if rain is 0, <code>1</code> if rain is up to 10 mm, and <code>2</code> above that.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [30]</span><span class="cell-lines">10 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">umbrella_loop</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="mi">10</span> <span class="k">else</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="n">score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">pune_rain</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">pune_rain</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">umbrella_loop</span><span class="p">(</span><span class="n">pune_rain</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">score</span><span class="p">))</span>     <span class="c1"># how many days got score 0, 1, 2</span>
+</code></pre><div class="outs"><pre class="out-text">[259  46  61]</pre></div></div>
+<div class="md"><p><strong>4.</strong> Simulate a 4 x 5 grid of shop-floor sensor readings with <code>rng.normal(25, 2, size=(4, 5))</code>, then set two readings to <code>np.nan</code>. Compute the mean of each row while ignoring the gaps, and subtract it from every value in its row.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [31]</span><span class="cell-lines">7 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="n">g</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="n">row_mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">row_mean</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">g</span> <span class="o">-</span> <span class="n">row_mean</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>     <span class="c1"># NaN stays NaN; everything else is centred</span>
+</code></pre><div class="outs"><pre class="out-text">[25.02 24.06 26.33 24.71]
+[[ 0.59   nan  1.48  1.86 -3.92]
+ [-1.66  1.2   0.31  0.91 -0.76]
+ [ 0.43  0.23 -1.2   0.93 -0.39]
+ [-1.43  1.02 -1.63  2.04   nan]]</pre></div></div>
+<div class="md"><p><strong>5.</strong> For a 1,000 x 3 array <code>M = rng.integers(0, 100, size=(1000, 3))</code>, scale each column to the range 0 to 1 ("min-max scaling": subtract the column minimum, divide by the column range). Check that every column now has minimum 0 and maximum 1.</p></div>
+<div class="cell"><div class="cell-bar"><span class="cell-tag">In [32]</span><span class="cell-lines">6 lines</span><button class="copy" type="button" aria-label="Copy code">Copy</button></div><pre class="code"><code><span class="c1"># Solution</span>
+<span class="n">M</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">M</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">scaled</span> <span class="o">=</span> <span class="p">(</span><span class="n">M</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">scaled</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">scaled</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">scaled</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</code></pre><div class="outs"><pre class="out-text">[[0.162 0.758 0.707]
+ [0.354 0.061 0.98 ]
+ [0.444 0.899 0.677]]</pre></div></div>
+</article>
+</section>
+<!-- page:end -->
+</main>
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

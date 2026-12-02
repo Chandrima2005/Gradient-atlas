@@ -32,9 +32,9 @@ const hl = (t, terms) => { let o = esc(t); for (const w of terms) if (w.length >
 /* ======================= CONSOLE ======================= */
 const CMDS = [
   ['help()', 'List every command'],
-  ['course("python")', 'Switch the console to "python" or "ml"'],
+  ['course("python")', 'Switch the console to "python", "libs" or "ml"'],
   ['open(6)', 'Open a chapter, or a section with open("6.2")'],
-  ['search("decorator")', 'Search both courses, titles and text'],
+  ['search("decorator")', 'Search every course, titles and text'],
   ['refs("9.2")', 'What a section builds on, and what uses it'],
   ['path_to("boosting")', 'Plan a reading route to any chapter'],
   ['chapters(part="IV")', 'List chapters, optionally for one Part'],
@@ -51,7 +51,7 @@ const Con = {
   log: $('#log'), booted: false, hist: store.get('hist', []), hi: -1,
   boot() {
     if (this.booted) return; this.booted = true;
-    this.log.innerHTML = `<div class="s-empty"><h1 class="h-display">Search</h1><p>Type what you want to search in the box at the top, then press Enter. It looks through every chapter in Python and Machine learning.</p><div class="cmds">${['functions', 'decorators', 'linear regression', 'clustering'].map(c => `<button class="chip" type="button" data-run="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`;
+    this.log.innerHTML = `<div class="s-empty"><h1 class="h-display">Search</h1><p>Type what you want to search in the box at the top, then press Enter. It looks through every chapter in Python, Python libraries and Machine learning.</p><div class="cmds">${['functions', 'decorators', 'linear regression', 'clustering'].map(c => `<button class="chip" type="button" data-run="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`;
   },
   // everything typed is treated as a search; the newest results replace the old ones
   async run(src) {
@@ -59,7 +59,7 @@ const Con = {
     if (curView !== 'console') go('console');
     this.boot();
     const h = rank(q, await searchAll());
-    const list = h.length ? `<div class="olist">${h.slice(0, 20).map(s => { let x = s.x; const hd = (s.num + ' ' + s.t); if (x.startsWith(hd)) x = x.slice(hd.length).trim(); const p = x.toLowerCase().indexOf(h.terms[0]); if (p > 60) x = '…' + x.slice(p - 50); return `<a href="${LC(s.co, s.id)}"><span class="n">${s.num}</span><span>${hl(s.t, h.terms)}</span><span class="m">${s.co === 'py' ? 'Python' : 'ML'} · Ch ${s.c}</span><span class="x">${hl(x.slice(0, 180), h.terms)}</span></a>`; }).join('')}</div>`
+    const list = h.length ? `<div class="olist">${h.slice(0, 20).map(s => { let x = s.x; const hd = (s.num + ' ' + s.t); if (x.startsWith(hd)) x = x.slice(hd.length).trim(); const p = x.toLowerCase().indexOf(h.terms[0]); if (p > 60) x = '…' + x.slice(p - 50); return `<a href="${LC(s.co, s.id)}"><span class="n">${s.num}</span><span>${hl(s.t, h.terms)}</span><span class="m">${COURSES[s.co].short} · Ch ${s.c}</span><span class="x">${hl(x.slice(0, 180), h.terms)}</span></a>`; }).join('')}</div>`
       : `<p class="s-none">Nothing matches "${esc(q)}". Try a single word, like "loops" or "regression".</p>`;
     this.log.innerHTML = `<div class="s-head"><h1 class="h-display">Results for "${esc(q)}"</h1><p>${h.length ? `${h.length} section${h.length > 1 ? 's' : ''}${h.length > 20 ? ', showing the best 20' : ''}` : ''}</p></div>${list}`;
     scrollTo({ top: 0 });

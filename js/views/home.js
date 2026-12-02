@@ -14,7 +14,7 @@ const FeatViz = {
     { h: 'route', t: 'Pathway', d: 'The five stages, from Python to generative AI.', v: '--p1' },
     { h: 'py/ch1', t: 'Chapters', d: 'Clear notes with short examples you can run.', v: '--p2' },
     { h: 'py/recall', t: 'Flashcards & quizzes', d: 'Practise so it sticks.', v: '--p3' },
-    { h: 'console', t: 'Search', d: 'Type any topic to find it in both courses.', v: '--p5' },
+    { h: 'console', t: 'Search', d: 'Type any topic to find it in every course.', v: '--p5' },
   ],
   init() {
     const cv = $('#featViz'); if (!cv) return; this.cv = cv;
