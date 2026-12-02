@@ -22,8 +22,13 @@ const Metro = {
     this.inter = new Set(top);
     // layout
     const order = M.chapters.map(c => c.n); const rows = M.parts.map(p => p.key);
+    // shorter courses get wider gaps, so every map spans the same width as the longest one (ML)
+    let span = 0;
+    order.forEach((n, i) => { if (i) span += partOf[n] !== partOf[order[i - 1]] ? 64 : 40; });
+    const k = Math.max(1, 1030 / (span || 1));
+    const rowGap = Math.min(52 * k, 300 / Math.max(1, rows.length - 1), 64 * k * .8);
     let x = 50, prevPart = null;
-    for (const n of order) { const p = partOf[n]; if (prevPart !== null) x += p !== prevPart ? 64 : 40; this.pos[n] = { x, y: 160 + rows.indexOf(p) * 52 }; prevPart = p; }
+    for (const n of order) { const p = partOf[n]; if (prevPart !== null) x += (p !== prevPart ? 64 : 40) * k; this.pos[n] = { x: Math.round(x), y: Math.round(160 + rows.indexOf(p) * rowGap) }; prevPart = p; }
     this.target = store.get(K('route'), null);
     this.render();
   },
